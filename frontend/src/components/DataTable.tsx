@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { cx } from '../classNames'
 import { Alert } from './Alert'
 import { Button } from './Button'
-import { Spinner } from './Spinner'
+import { LoadingText, Spinner } from './Spinner'
 
 export interface Column<T> {
   header: string
@@ -70,12 +70,7 @@ export function DataTable<T>({
       )
     }
     if (isLoading || !rows) {
-      return stateRow(
-        <p className="flex items-center gap-2 text-slate-500">
-          <Spinner />
-          Carregando...
-        </p>,
-      )
+      return stateRow(<LoadingText>Carregando...</LoadingText>)
     }
     if (rows.length === 0) {
       return stateRow(<p className="text-slate-500">{emptyMessage}</p>)

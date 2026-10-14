@@ -1,9 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
-import { CONDITIONS, type Club, POSITIONS } from '../../api/types'
+import type { Club } from '../../api/types'
 import { Button } from '../../components/Button'
 import { FormField, SelectInput, TextInput } from '../../components/FormField'
-import { CONDITION_LABELS, POSITION_LABELS } from '../../labels'
+import {
+  ClubOptions,
+  ConditionOptions,
+  PositionOptions,
+} from '../../components/SelectOptions'
 import {
   EMPTY_PLAYER_FILTERS,
   type PlayerFilterQuery,
@@ -56,22 +60,12 @@ export function PlayerFilters({ clubs, onApply }: PlayerFiltersProps) {
         </FormField>
         <FormField label="Posição">
           <SelectInput {...register('position')}>
-            <option value="">Todas</option>
-            {POSITIONS.map((position) => (
-              <option key={position} value={position}>
-                {position} · {POSITION_LABELS[position]}
-              </option>
-            ))}
+            <PositionOptions placeholder="Todas" />
           </SelectInput>
         </FormField>
         <FormField label="Condição">
           <SelectInput {...register('condition')}>
-            <option value="">Todas</option>
-            {CONDITIONS.map((condition) => (
-              <option key={condition} value={condition}>
-                {CONDITION_LABELS[condition]}
-              </option>
-            ))}
+            <ConditionOptions placeholder="Todas" />
           </SelectInput>
         </FormField>
         <FormField
@@ -93,12 +87,7 @@ export function PlayerFilters({ clubs, onApply }: PlayerFiltersProps) {
           }
         >
           <SelectInput disabled={freeOnly} {...register('club_id')}>
-            <option value="">Todos</option>
-            {clubs?.map((club) => (
-              <option key={club.id} value={club.id}>
-                {club.acronym} · {club.name}
-              </option>
-            ))}
+            <ClubOptions clubs={clubs} placeholder="Todos" />
           </SelectInput>
         </FormField>
         <FormField label="Idade mínima" error={errors.min_age?.message}>

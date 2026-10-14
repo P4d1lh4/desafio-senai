@@ -2,10 +2,11 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 import { useChangeCondition } from '../../api/players'
-import { type Condition, CONDITIONS, type Player } from '../../api/types'
+import type { Condition, Player } from '../../api/types'
 import { ConditionBadge } from '../../components/ConditionBadge'
 import { FormDialog } from '../../components/FormDialog'
 import { FormField, SelectInput } from '../../components/FormField'
+import { ConditionOptions } from '../../components/SelectOptions'
 import { SuccessDialog } from '../../components/SuccessDialog'
 import { formatMoney } from '../../format'
 import { CONDITION_LABELS } from '../../labels'
@@ -68,11 +69,7 @@ export function ConditionDialog({ player, onClose }: ConditionDialogProps) {
       </p>
       <FormField label="Nova condição" error={errors.condition?.message}>
         <SelectInput {...register('condition')}>
-          {CONDITIONS.map((condition) => (
-            <option key={condition} value={condition}>
-              {CONDITION_LABELS[condition]}
-            </option>
-          ))}
+          <ConditionOptions />
         </SelectInput>
       </FormField>
     </FormDialog>

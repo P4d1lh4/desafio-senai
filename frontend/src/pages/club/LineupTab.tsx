@@ -5,6 +5,7 @@ import { Alert } from '../../components/Alert'
 import { ConditionBadge } from '../../components/ConditionBadge'
 import { type Column, DataTable } from '../../components/DataTable'
 import { Panel } from '../../components/Panel'
+import { LoadingText } from '../../components/Spinner'
 import { LineupForm } from './LineupForm'
 
 const columns: Column<Player>[] = [
@@ -53,11 +54,7 @@ export function LineupTab({ clubId }: { clubId: number }) {
       )
     }
     if (!club.data || !lineup.data || club.isFetching || lineup.isFetching) {
-      return (
-        <p className="text-sm text-slate-500">
-          Carregando elenco e escalação...
-        </p>
-      )
+      return <LoadingText>Carregando elenco e escalação...</LoadingText>
     }
     return (
       <LineupForm

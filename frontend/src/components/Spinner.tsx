@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 export function Spinner() {
   return (
     <svg
@@ -21,5 +23,14 @@ export function Spinner() {
         strokeLinecap="round"
       />
     </svg>
+  )
+}
+
+export function LoadingText({ children }: { children: ReactNode }) {
+  return (
+    <p className="flex items-center gap-2 text-sm text-slate-500">
+      <Spinner />
+      {children}
+    </p>
   )
 }

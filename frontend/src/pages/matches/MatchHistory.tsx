@@ -7,6 +7,8 @@ import { type Column, DataTable } from '../../components/DataTable'
 import { FormField, SelectInput } from '../../components/FormField'
 import { Modal } from '../../components/Modal'
 import { Panel } from '../../components/Panel'
+import { ClubOptions } from '../../components/SelectOptions'
+import { LoadingText } from '../../components/Spinner'
 import { formatDateTime } from '../../format'
 import { MATCH_RESULT_LABELS } from '../../labels'
 import { MatchResult } from './MatchResult'
@@ -23,9 +25,7 @@ function MatchDetailDialog({
   return (
     <Modal title={`Partida ${matchId}`} size="lg" onClose={onClose}>
       {match.error && <Alert tone="error">{match.error.message}</Alert>}
-      {match.isPending && (
-        <p className="text-sm text-slate-500">Carregando os duelos...</p>
-      )}
+      {match.isPending && <LoadingText>Carregando os duelos...</LoadingText>}
       {match.data && <MatchResult match={match.data} />}
     </Modal>
   )
@@ -98,12 +98,7 @@ export function MatchHistory({
               )
             }
           >
-            <option value="">Todos os clubes</option>
-            {clubs?.map((club) => (
-              <option key={club.id} value={club.id}>
-                {club.acronym} · {club.name}
-              </option>
-            ))}
+            <ClubOptions clubs={clubs} placeholder="Todos os clubes" />
           </SelectInput>
         </FormField>
         <DataTable

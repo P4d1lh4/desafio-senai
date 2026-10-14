@@ -6,6 +6,7 @@ import type { Club, MatchInput } from '../../api/types'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { FormField, SelectInput } from '../../components/FormField'
+import { ClubOptions } from '../../components/SelectOptions'
 import { requiredId } from '../../validation'
 import { MatchResult } from './MatchResult'
 
@@ -48,12 +49,7 @@ export function PlayMatchForm({
             className="w-full sm:w-64"
           >
             <SelectInput {...register(side.name)}>
-              <option value="">Escolha o clube</option>
-              {clubs?.map((club) => (
-                <option key={club.id} value={club.id}>
-                  {club.acronym} · {club.name}
-                </option>
-              ))}
+              <ClubOptions clubs={clubs} placeholder="Escolha o clube" />
             </SelectInput>
           </FormField>
         ))}

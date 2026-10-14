@@ -7,6 +7,7 @@ import type { Player, Purchase, PurchaseInput } from '../../api/types'
 import { DetailList } from '../../components/DetailList'
 import { FormDialog } from '../../components/FormDialog'
 import { FormField, SelectInput, TextInput } from '../../components/FormField'
+import { ClubOptions } from '../../components/SelectOptions'
 import { SuccessDialog } from '../../components/SuccessDialog'
 import { formatDateTime, formatMoney } from '../../format'
 import { buySchema } from './playerSchemas'
@@ -80,14 +81,13 @@ export function BuyPlayerDialog({ player, onClose }: BuyPlayerDialogProps) {
         error={errors.club_id?.message ?? clubs.error?.message}
       >
         <SelectInput disabled={!clubs.data} {...register('club_id')}>
-          <option value="">
-            {clubs.isPending ? 'Carregando clubes...' : 'Escolha o clube'}
-          </option>
-          {clubs.data?.map((club) => (
-            <option key={club.id} value={club.id}>
-              {club.acronym} · {club.name} (caixa {formatMoney(club.cash)})
-            </option>
-          ))}
+          <ClubOptions
+            clubs={clubs.data}
+            placeholder={
+              clubs.isPending ? 'Carregando clubes...' : 'Escolha o clube'
+            }
+            withCash
+          />
         </SelectInput>
       </FormField>
       <FormField

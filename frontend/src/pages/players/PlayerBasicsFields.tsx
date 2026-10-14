@@ -1,7 +1,7 @@
 import { useFormContext } from 'react-hook-form'
-import { POSITIONS, type Position } from '../../api/types'
+import type { Position } from '../../api/types'
 import { FormField, SelectInput, TextInput } from '../../components/FormField'
-import { POSITION_LABELS } from '../../labels'
+import { PositionOptions } from '../../components/SelectOptions'
 
 interface PlayerBasicsValues {
   name: string
@@ -36,12 +36,7 @@ export function PlayerBasicsFields({
         hint={positionHint}
       >
         <SelectInput {...register('position')}>
-          <option value="">Escolha</option>
-          {POSITIONS.map((position) => (
-            <option key={position} value={position}>
-              {position} · {POSITION_LABELS[position]}
-            </option>
-          ))}
+          <PositionOptions placeholder="Escolha" />
         </SelectInput>
       </FormField>
       <FormField
