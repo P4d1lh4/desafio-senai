@@ -1,14 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from './AppRoutes'
+import { renderWithProviders } from './test/renderWithProviders'
 
 function renderAt(path: string) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <AppRoutes />
-    </MemoryRouter>,
-  )
+  renderWithProviders(<AppRoutes />, { route: path })
 }
 
 function pageHeading(name: string) {
