@@ -23,12 +23,12 @@ export function FormDialog({
   children,
 }: FormDialogProps) {
   return (
-    <Modal title={title} onClose={onClose}>
+    <Modal title={title} closeDisabled={pending} onClose={onClose}>
       <form noValidate onSubmit={onSubmit} className="space-y-4">
         {children}
         {error && <Alert tone="error">{error.message}</Alert>}
         <ModalActions>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" disabled={pending} onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" pending={pending}>

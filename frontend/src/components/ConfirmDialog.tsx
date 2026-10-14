@@ -25,13 +25,13 @@ export function ConfirmDialog({
   children,
 }: ConfirmDialogProps) {
   return (
-    <Modal title={title} onClose={onClose}>
+    <Modal title={title} closeDisabled={pending} onClose={onClose}>
       <div className="space-y-4 text-sm text-slate-700">
         {children}
         {error && <Alert tone="error">{error.message}</Alert>}
       </div>
       <ModalActions>
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="secondary" disabled={pending} onClick={onClose}>
           Cancelar
         </Button>
         <Button

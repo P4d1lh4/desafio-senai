@@ -5,30 +5,70 @@ import { cx } from '../classNames'
 interface ModalProps {
   title: string
   size?: 'md' | 'lg'
+  closeDisabled?: boolean
   onClose: () => void
   children: ReactNode
 }
 
-export function Modal({ title, size = 'md', onClose, children }: ModalProps) {
+const FOCUSABLE = [
+  'a[href]',
+  'button:not(:disabled)',
+  'input:not(:disabled):not([type="hidden"])',
+  'select:not(:disabled)',
+  'textarea:not(:disabled)',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ')
+
+function keepTabInside(event: KeyboardEvent, panel: HTMLElement) {
+  const focusable = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)]
+  const first = focusable.at(0) ?? panel
+  const last = focusable.at(-1) ?? panel
+  const active = document.activeElement
+  const outside = !panel.contains(active)
+  const atStart = outside || active === panel || active === first
+  const atEnd = outside || active === last
+  if (event.shiftKey ? atStart : atEnd) {
+    event.preventDefault()
+    ;(event.shiftKey ? last : first).focus()
+  }
+}
+
+function restoreFocus(opener: HTMLElement | null) {
+  const target = opener?.isConnected
+    ? opener
+    : document.querySelector<HTMLElement>('h1')
+  target?.focus()
+}
+
+export function Modal({
+  title,
+  size = 'md',
+  closeDisabled = false,
+  onClose,
+  children,
+}: ModalProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
-  const closeOnEscape = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
+  const handleKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === 'Escape' && !closeDisabled) {
       onClose()
+    }
+    if (event.key === 'Tab' && panelRef.current) {
+      keepTabInside(event, panelRef.current)
     }
   })
 
   useEffect(() => {
-    const previousFocus =
+    const opener =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null
     panelRef.current?.focus()
-    const handleKeyDown = (event: KeyboardEvent) => closeOnEscape(event)
+    const handleKeyDown = (event: KeyboardEvent) => handleKey(event)
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
-      previousFocus?.focus()
+      restoreFocus(opener)
     }
   }, [])
 
@@ -50,8 +90,9 @@ export function Modal({ title, size = 'md', onClose, children }: ModalProps) {
           <button
             type="button"
             aria-label="Fechar"
+            disabled={closeDisabled}
             onClick={onClose}
-            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-600"
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5">
               <path
