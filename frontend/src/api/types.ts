@@ -47,7 +47,7 @@ export interface Player {
   club_id: number | null
 }
 
-export interface PageMeta {
+interface PageMeta {
   page: number
   limit: number
   total_items: number
@@ -109,7 +109,7 @@ export interface ClubCreateInput {
   acronym: string
 }
 
-export interface SquadContract {
+interface SquadContract {
   purchase_value: number
   loyalty_until: string
   remaining_days: number
@@ -161,7 +161,7 @@ export interface Sale extends Transaction {
   club_cash: number
 }
 
-export interface TransactionSummary {
+interface TransactionSummary {
   total_spent: number
   total_received: number
   total_fees: number
@@ -196,7 +196,7 @@ export interface MatchInput {
   away_club_id: number
 }
 
-export interface MatchSide {
+interface MatchSide {
   club_id: number
   club_name: string
   formation: Formation

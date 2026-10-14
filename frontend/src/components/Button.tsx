@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { cx } from '../classNames'
 import { Spinner } from './Spinner'
 
-type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
+type ButtonVariant = 'primary' | 'secondary' | 'danger'
 type ButtonSize = 'sm' | 'md'
 
 interface ButtonProps extends ComponentProps<'button'> {
@@ -18,7 +18,6 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     'border border-slate-300 bg-white text-slate-700 shadow-xs hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100',
   danger:
     'bg-rose-600 text-white shadow-sm hover:bg-rose-700 active:bg-rose-800',
-  ghost: 'text-brand-700 hover:bg-brand-50 active:bg-brand-100',
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

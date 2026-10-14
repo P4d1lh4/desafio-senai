@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { cx } from '../classNames'
 
-type AlertTone = 'success' | 'error' | 'warning' | 'info'
+type AlertTone = 'success' | 'error' | 'warning'
 
 interface AlertProps {
   tone: AlertTone
@@ -14,14 +14,12 @@ const TONE_CLASSES: Record<AlertTone, string> = {
   success: 'border-emerald-200 bg-emerald-50 text-emerald-950',
   error: 'border-rose-200 bg-rose-50 text-rose-950',
   warning: 'border-amber-200 bg-amber-50 text-amber-950',
-  info: 'border-brand-100 bg-brand-50 text-slate-900',
 }
 
 const MARK_CLASSES: Record<AlertTone, string> = {
   success: 'bg-emerald-500',
   error: 'bg-rose-500',
   warning: 'bg-amber-500',
-  info: 'bg-brand-600',
 }
 
 export function Alert({ tone, title, children, className }: AlertProps) {
