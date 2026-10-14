@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
 const envSchema = z.object({
+  DATABASE_URL: z.url({
+    protocol: /^postgres(ql)?$/,
+    error:
+      'DATABASE_URL deve ser uma URL de conexão PostgreSQL, como postgresql://usuario:senha@localhost:5433/passe.',
+  }),
   PORT: z.coerce
     .number({ error: 'PORT deve ser um número inteiro entre 1 e 65535.' })
     .int()
