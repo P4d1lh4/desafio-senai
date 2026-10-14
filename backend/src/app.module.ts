@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ClubsModule } from './clubs/clubs.module';
 import { parseEnv } from './config/env';
 import { PlayersModule } from './players/players.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -9,6 +10,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ConfigModule.forRoot({ isGlobal: true, validate: parseEnv }),
     PrismaModule,
     PlayersModule,
+    ClubsModule,
   ],
 })
 export class AppModule {}
