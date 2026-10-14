@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ComponentType, useState } from 'react'
 import { useClubs } from '../api/clubs'
 import { usePlayers } from '../api/players'
 import {
@@ -7,6 +7,7 @@ import {
   PLAYER_SORTS,
   type PlayerSort,
 } from '../api/types'
+import { Button } from '../components/Button'
 import { ConditionBadge } from '../components/ConditionBadge'
 import { type Column, DataTable } from '../components/DataTable'
 import { FormField, SelectInput } from '../components/FormField'
@@ -15,10 +16,24 @@ import { Pagination } from '../components/Pagination'
 import { Panel } from '../components/Panel'
 import { formatMoney } from '../format'
 import { PLAYER_SORT_LABELS } from '../labels'
+import { ConditionDialog } from './players/ConditionDialog'
+import { CreatePlayerDialog } from './players/CreatePlayerDialog'
+import { EditPlayerDialog } from './players/EditPlayerDialog'
 import { PlayerFilters } from './players/PlayerFilters'
 import type { PlayerFilterQuery } from './players/playerFilterSchema'
 
 const PAGE_SIZE = 10
+
+const PLAYER_DIALOGS = {
+  edit: EditPlayerDialog,
+  condition: ConditionDialog,
+} satisfies Record<
+  string,
+  ComponentType<{ player: Player; onClose: () => void }>
+>
+
+type PlayerAction =
+  { kind: 'create' } | { kind: keyof typeof PLAYER_DIALOGS; player: Player }
 
 function clubLabel(clubId: number | null, clubs: readonly Club[] | undefined) {
   if (clubId === null) {
@@ -38,6 +53,7 @@ export function PlayersPage() {
   const [filters, setFilters] = useState<PlayerFilterQuery>({})
   const [sort, setSort] = useState<PlayerSort>('name')
   const [page, setPage] = useState(1)
+  const [action, setAction] = useState<PlayerAction | null>(null)
   const clubs = useClubs()
   const players = usePlayers({ ...filters, sort, page, limit: PAGE_SIZE })
 
@@ -50,6 +66,8 @@ export function PlayersPage() {
     setSort(next)
     setPage(1)
   }
+
+  const closeDialog = () => setAction(null)
 
   const columns: Column<Player>[] = [
     {
@@ -80,13 +98,50 @@ export function PlayersPage() {
       header: 'Clube',
       cell: (player) => clubLabel(player.club_id, clubs.data),
     },
+    {
+      header: 'Ações',
+      cell: (player) => (
+        <div className="flex gap-1.5">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setAction({ kind: 'edit', player })}
+          >
+            Editar
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setAction({ kind: 'condition', player })}
+          >
+            Condição
+          </Button>
+        </div>
+      ),
+    },
   ]
+
+  function renderDialog() {
+    if (!action) {
+      return null
+    }
+    if (action.kind === 'create') {
+      return <CreatePlayerDialog onClose={closeDialog} />
+    }
+    const Dialog = PLAYER_DIALOGS[action.kind]
+    return <Dialog player={action.player} onClose={closeDialog} />
+  }
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Jogadores"
         description="Cadastre, filtre e negocie os jogadores da liga."
+        actions={
+          <Button onClick={() => setAction({ kind: 'create' })}>
+            Novo jogador
+          </Button>
+        }
       />
       <Panel>
         <PlayerFilters clubs={clubs.data} onApply={applyFilters} />
@@ -131,6 +186,7 @@ export function PlayersPage() {
           />
         )}
       </div>
+      {renderDialog()}
     </div>
   )
 }
