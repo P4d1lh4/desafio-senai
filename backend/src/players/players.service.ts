@@ -1,0 +1,102 @@
+import { Injectable } from '@nestjs/common';
+import { BusinessRuleError } from '../domain/errors';
+import {
+  calculateBaseValue,
+  calculateOverall,
+  isConditionChangeAllowed,
+  type Condition,
+} from '../domain/player';
+import { decimalFromCents } from '../prisma/columns';
+import { PrismaService } from '../prisma/prisma.service';
+import {
+  findActivePlayer,
+  PLAYER_WITH_CLUB,
+  toPlayerProfile,
+  toPlayerView,
+  type PlayerView,
+} from './player.record';
+import type { PlayerEdit, PlayerRegistration } from './players.schemas';
+
+@Injectable()
+export class PlayersService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(registration: PlayerRegistration): Promise<PlayerView> {
+    const { attributes, ...fields } = registration;
+    const baseValue = calculateBaseValue({
+      overall: calculateOverall(registration.position, attributes),
+      potential: registration.potential,
+      age: registration.age,
+    });
+    const record = await this.prisma.player.create({
+      data: {
+        ...fields,
+        ...attributes,
+        baseValue: decimalFromCents(baseValue),
+      },
+      include: PLAYER_WITH_CLUB,
+    });
+    return toPlayerView(record);
+  }
+
+  async findOne(id: number): Promise<PlayerView> {
+    return toPlayerView(await findActivePlayer(this.prisma, id));
+  }
+
+  async update(id: number, edit: PlayerEdit): Promise<PlayerView> {
+    const current = toPlayerProfile(await findActivePlayer(this.prisma, id));
+    if (edit.age < current.age) {
+      throw new BusinessRuleError(
+        `A idade não pode diminuir: o jogador tem ${current.age} anos.`,
+      );
+    }
+    if (current.clubId !== null && edit.position !== current.position) {
+      throw new BusinessRuleError(
+        'Jogador com clube não pode mudar de posição.',
+      );
+    }
+    const record = await this.prisma.player.update({
+      where: { id },
+      data: edit,
+      include: PLAYER_WITH_CLUB,
+    });
+    return toPlayerView(record);
+  }
+
+  async changeCondition(id: number, condition: Condition): Promise<PlayerView> {
+    return this.prisma.$transaction(async (tx) => {
+      const stored = await findActivePlayer(tx, id);
+      const current = toPlayerProfile(stored);
+      if (current.condition === condition) {
+        return toPlayerView(stored);
+      }
+      if (!isConditionChangeAllowed(current.condition, condition)) {
+        throw new BusinessRuleError(
+          `O jogador não pode passar de ${current.condition} direto para ${condition}.`,
+        );
+      }
+      const record = await tx.player.update({
+        where: { id },
+        data: { condition },
+        include: PLAYER_WITH_CLUB,
+      });
+      if (condition === 'DOENTE') {
+        await tx.lineupSlot.deleteMany({ where: { playerId: id } });
+      }
+      return toPlayerView(record);
+    });
+  }
+
+  async remove(id: number): Promise<void> {
+    await findActivePlayer(this.prisma, id);
+    const { count } = await this.prisma.player.updateMany({
+      where: { id, clubId: null, deletedAt: null },
+      data: { deletedAt: new Date() },
+    });
+    if (count === 0) {
+      throw new BusinessRuleError(
+        'Só jogador livre pode ser excluído; este está no elenco de um clube.',
+      );
+    }
+  }
+}

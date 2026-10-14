@@ -1,0 +1,67 @@
+import type { Player, Prisma } from '@prisma/client';
+import { NotFoundError } from '../domain/errors';
+import {
+  CONDITIONS,
+  POSITIONS,
+  valuePlayer,
+  type PlayerProfile,
+  type ValuedPlayer,
+} from '../domain/player';
+import { centsFromDecimal, parseColumn } from '../prisma/columns';
+
+export const PLAYER_WITH_CLUB = {
+  club: { select: { name: true, acronym: true } },
+} satisfies Prisma.PlayerInclude;
+
+export type PlayerRecord = Prisma.PlayerGetPayload<{
+  include: typeof PLAYER_WITH_CLUB;
+}>;
+
+export interface ClubTag {
+  readonly name: string;
+  readonly acronym: string;
+}
+
+export interface PlayerView extends ValuedPlayer {
+  readonly club: ClubTag | null;
+}
+
+export function toPlayerProfile(record: Player): PlayerProfile {
+  return {
+    id: record.id,
+    name: record.name,
+    position: parseColumn(POSITIONS, record.position),
+    agility: record.agility,
+    age: record.age,
+    condition: parseColumn(CONDITIONS, record.condition),
+    baseValue: centsFromDecimal(record.baseValue),
+    attributes: {
+      pace: record.pace,
+      shooting: record.shooting,
+      passing: record.passing,
+      dribbling: record.dribbling,
+      defending: record.defending,
+      physical: record.physical,
+    },
+    potential: record.potential,
+    clubId: record.clubId,
+  };
+}
+
+export function toPlayerView(record: PlayerRecord): PlayerView {
+  return { ...valuePlayer(toPlayerProfile(record)), club: record.club };
+}
+
+export async function findActivePlayer(
+  db: Prisma.TransactionClient,
+  id: number,
+): Promise<PlayerRecord> {
+  const record = await db.player.findFirst({
+    where: { id, deletedAt: null },
+    include: PLAYER_WITH_CLUB,
+  });
+  if (record === null) {
+    throw new NotFoundError(`Jogador ${id} não encontrado.`);
+  }
+  return record;
+}
