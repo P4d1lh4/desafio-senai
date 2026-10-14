@@ -180,6 +180,7 @@ export function PlayersPage() {
           rows={players.data?.data}
           rowKey={(player) => player.id}
           isLoading={players.isPending}
+          isRefreshing={players.isFetching}
           error={players.error}
           emptyMessage={
             players.data && players.data.meta.total_items > 0

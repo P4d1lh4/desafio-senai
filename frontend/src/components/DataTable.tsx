@@ -16,6 +16,7 @@ interface DataTableProps<T> {
   rows: readonly T[] | undefined
   rowKey: (row: T) => string | number
   isLoading: boolean
+  isRefreshing?: boolean
   error: Error | null
   emptyMessage: string
   onRetry?: () => void
@@ -33,10 +34,13 @@ export function DataTable<T>({
   rows,
   rowKey,
   isLoading,
+  isRefreshing = false,
   error,
   emptyMessage,
   onRetry,
 }: DataTableProps<T>) {
+  const refreshing = isRefreshing && !error && !isLoading && rows !== undefined
+
   function stateRow(content: ReactNode) {
     return (
       <tr>
@@ -94,29 +98,40 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="max-w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-      <table className="min-w-full text-sm" aria-busy={isLoading || undefined}>
-        <caption className="sr-only">{caption}</caption>
-        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase">
-          <tr>
-            {columns.map((column) => (
-              <th
-                key={column.header}
-                scope="col"
-                className={cx(
-                  'px-3 py-2.5 whitespace-nowrap',
-                  ALIGN_CLASSES[column.align ?? 'left'],
-                )}
-              >
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100 text-slate-700">
-          {body()}
-        </tbody>
-      </table>
+    <div className="relative">
+      {refreshing && (
+        <p className="absolute top-1.5 right-2 z-10 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-600 shadow-sm ring-1 ring-slate-200">
+          <Spinner />
+          Atualizando...
+        </p>
+      )}
+      <div className="max-w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table
+          className="min-w-full text-sm"
+          aria-busy={isLoading || refreshing || undefined}
+        >
+          <caption className="sr-only">{caption}</caption>
+          <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            <tr>
+              {columns.map((column) => (
+                <th
+                  key={column.header}
+                  scope="col"
+                  className={cx(
+                    'px-3 py-2.5 whitespace-nowrap',
+                    ALIGN_CLASSES[column.align ?? 'left'],
+                  )}
+                >
+                  {column.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 text-slate-700">
+            {body()}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

@@ -65,6 +65,7 @@ export function ClubsPage() {
           rows={clubs.data}
           rowKey={(club) => club.id}
           isLoading={clubs.isPending}
+          isRefreshing={clubs.isFetching}
           error={clubs.error}
           emptyMessage="Nenhum clube cadastrado."
           onRetry={() => void clubs.refetch()}

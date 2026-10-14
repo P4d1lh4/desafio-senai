@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clubsApi } from '../api/clubs'
 import { playersApi } from '../api/players'
@@ -103,6 +103,35 @@ describe('PlayersPage', () => {
         limit: 10,
       }),
     )
+  })
+
+  it('keeps the current rows and shows "Atualizando..." while another sort loads', async () => {
+    const list = vi.spyOn(playersApi, 'list').mockResolvedValue(page)
+    renderWithProviders(<PlayersPage />)
+    await screen.findByText('Meia Lua')
+    let answer: (next: PlayerPage) => void = () => {}
+    list.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+
+    fireEvent.change(screen.getByLabelText('Ordenar por'), {
+      target: { value: 'value_desc' },
+    })
+
+    expect(await screen.findByText('Atualizando...')).toBeVisible()
+    expect(screen.getByText('Meia Lua')).toBeInTheDocument()
+    const table = screen.getByRole('table', { name: 'Jogadores' })
+    expect(table).toHaveAttribute('aria-busy', 'true')
+
+    act(() =>
+      answer({ ...page, data: [makePlayer({ id: 9, name: 'Otto Rangel' })] }),
+    )
+
+    expect(await screen.findByText('Otto Rangel')).toBeInTheDocument()
+    expect(screen.queryByText('Atualizando...')).not.toBeInTheDocument()
+    expect(table).not.toHaveAttribute('aria-busy')
   })
 
   it('sends only the filled filters, with the names the API expects', async () => {

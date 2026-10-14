@@ -167,6 +167,7 @@ export function HistoryTab({ clubId }: { clubId: number }) {
         rows={history.data?.data}
         rowKey={(transaction) => transaction.id}
         isLoading={history.isPending}
+        isRefreshing={history.isFetching}
         error={history.error}
         emptyMessage="Nenhuma transação encontrada."
         onRetry={() => void history.refetch()}

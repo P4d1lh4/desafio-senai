@@ -112,6 +112,7 @@ export function MatchHistory({
           rows={matches.data}
           rowKey={(match) => match.id}
           isLoading={matches.isPending}
+          isRefreshing={matches.isFetching}
           error={matches.error}
           emptyMessage="Nenhuma partida jogada."
           onRetry={() => void matches.refetch()}
