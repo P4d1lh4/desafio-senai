@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiRequest } from './client'
 import { queryKeys } from './queryKeys'
 import type { Club, ClubCreateInput, ClubDetail, ClubSort } from './types'
@@ -15,6 +15,7 @@ export function useClubs(sort: ClubSort = 'name') {
   return useQuery({
     queryKey: queryKeys.clubs.list(sort),
     queryFn: () => clubsApi.list(sort),
+    placeholderData: keepPreviousData,
   })
 }
 

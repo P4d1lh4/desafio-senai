@@ -10,10 +10,10 @@ import {
 import { Button } from '../components/Button'
 import { ConditionBadge } from '../components/ConditionBadge'
 import { type Column, DataTable } from '../components/DataTable'
-import { FormField, SelectInput } from '../components/FormField'
 import { PageHeader } from '../components/PageHeader'
 import { Pagination } from '../components/Pagination'
 import { Panel } from '../components/Panel'
+import { SortSelect } from '../components/SortSelect'
 import { formatMoney } from '../format'
 import { PLAYER_SORT_LABELS } from '../labels'
 import { BuyPlayerDialog } from './players/BuyPlayerDialog'
@@ -168,18 +168,12 @@ export function PlayersPage() {
         <PlayerFilters clubs={clubs.data} onApply={applyFilters} />
       </Panel>
       <div className="space-y-3">
-        <FormField label="Ordenar por" className="w-full sm:w-64">
-          <SelectInput
-            value={sort}
-            onChange={(event) => changeSort(event.target.value as PlayerSort)}
-          >
-            {PLAYER_SORTS.map((option) => (
-              <option key={option} value={option}>
-                {PLAYER_SORT_LABELS[option]}
-              </option>
-            ))}
-          </SelectInput>
-        </FormField>
+        <SortSelect
+          value={sort}
+          options={PLAYER_SORTS}
+          labels={PLAYER_SORT_LABELS}
+          onChange={changeSort}
+        />
         <DataTable
           caption="Jogadores"
           columns={columns}
