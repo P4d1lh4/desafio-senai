@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../api/client'
 import { clubsApi } from '../api/clubs'
 import { playersApi } from '../api/players'
 import type { PlayerPage } from '../api/types'
@@ -202,5 +203,23 @@ describe('PlayersPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'min_age não pode ser maior que max_age.',
     )
+  })
+
+  it('shows the API message when the clubs cannot be loaded and keeps the table', async () => {
+    vi.spyOn(clubsApi, 'list').mockRejectedValue(
+      new ApiError(500, 'Erro ao consultar os clubes.'),
+    )
+    vi.spyOn(playersApi, 'list').mockResolvedValue(page)
+
+    renderWithProviders(<PlayersPage />)
+
+    await screen.findByText('Rui Prado')
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Não foi possível carregar os clubes.')
+    expect(alert).toHaveTextContent('Erro ao consultar os clubes.')
+    const signedPlayer = rowOf('Rui Prado')
+    expect(signedPlayer.queryByText(/Clube/)).toBeNull()
+    expect(signedPlayer.getByText('—')).toBeInTheDocument()
+    expect(rowOf('Meia Lua').getByText('Livre')).toBeInTheDocument()
   })
 })

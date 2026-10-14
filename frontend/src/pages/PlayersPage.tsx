@@ -7,6 +7,7 @@ import {
   PLAYER_SORTS,
   type PlayerSort,
 } from '../api/types'
+import { Alert } from '../components/Alert'
 import { Button } from '../components/Button'
 import { ConditionBadge } from '../components/ConditionBadge'
 import { type Column, DataTable } from '../components/DataTable'
@@ -49,7 +50,7 @@ function clubLabel(clubId: number | null, clubs: readonly Club[] | undefined) {
       {club.acronym}
     </abbr>
   ) : (
-    `Clube ${clubId}`
+    '—'
   )
 }
 
@@ -164,6 +165,11 @@ export function PlayersPage() {
           </Button>
         }
       />
+      {clubs.error && (
+        <Alert tone="error" title="Não foi possível carregar os clubes.">
+          {clubs.error.message}
+        </Alert>
+      )}
       <Panel>
         <PlayerFilters clubs={clubs.data} onApply={applyFilters} />
       </Panel>
