@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiRequest } from './client'
 import { queryKeys } from './queryKeys'
 import type {
@@ -54,6 +54,7 @@ export function useMatches(clubId: number | undefined) {
   return useQuery({
     queryKey: queryKeys.matches.list(clubId),
     queryFn: () => leagueApi.matches(clubId),
+    placeholderData: keepPreviousData,
   })
 }
 

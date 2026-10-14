@@ -1,13 +1,15 @@
 import { type ReactNode, useEffect, useEffectEvent, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { cx } from '../classNames'
 
 interface ModalProps {
   title: string
+  size?: 'md' | 'lg'
   onClose: () => void
   children: ReactNode
 }
 
-export function Modal({ title, onClose, children }: ModalProps) {
+export function Modal({ title, size = 'md', onClose, children }: ModalProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const closeOnEscape = useEffectEvent((event: KeyboardEvent) => {
@@ -31,14 +33,17 @@ export function Modal({ title, onClose, children }: ModalProps) {
   }, [])
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/40 p-4 backdrop-blur-[2px] sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/40 p-4 backdrop-blur-[2px]">
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-xl rounded-2xl bg-white shadow-2xl ring-1 ring-slate-900/5 focus:outline-none"
+        className={cx(
+          'my-auto w-full min-w-0 rounded-2xl bg-white shadow-2xl ring-1 ring-slate-900/5 focus:outline-none',
+          size === 'lg' ? 'max-w-5xl' : 'max-w-xl',
+        )}
       >
         <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4">
           <h2 id={titleId}>{title}</h2>
