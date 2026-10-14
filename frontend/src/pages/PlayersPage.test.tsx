@@ -54,6 +54,41 @@ describe('PlayersPage', () => {
     expect(screen.getByText('Página 1 de 3')).toBeInTheDocument()
   })
 
+  it('offers Comprar and Excluir only on free players', async () => {
+    vi.spyOn(playersApi, 'list').mockResolvedValue(page)
+
+    renderWithProviders(<PlayersPage />)
+
+    await screen.findByText('Meia Lua')
+    const freePlayer = rowOf('Meia Lua')
+    const signedPlayer = rowOf('Rui Prado')
+    for (const action of ['Comprar', 'Excluir']) {
+      expect(freePlayer.getByRole('button', { name: action })).toBeVisible()
+      expect(signedPlayer.queryByRole('button', { name: action })).toBeNull()
+    }
+    expect(signedPlayer.getByRole('button', { name: 'Editar' })).toBeVisible()
+  })
+
+  it('deletes a free player after confirmation and reloads the list', async () => {
+    const list = vi.spyOn(playersApi, 'list').mockResolvedValue(page)
+    const remove = vi.spyOn(playersApi, 'remove').mockResolvedValue(undefined)
+    renderWithProviders(<PlayersPage />)
+    await screen.findByText('Meia Lua')
+
+    fireEvent.click(rowOf('Meia Lua').getByRole('button', { name: 'Excluir' }))
+    const confirmation = within(screen.getByRole('dialog'))
+    expect(remove).not.toHaveBeenCalled()
+    fireEvent.click(confirmation.getByRole('button', { name: 'Excluir' }))
+
+    expect(
+      await screen.findByText(
+        'Meia Lua foi excluído e saiu da lista de jogadores.',
+      ),
+    ).toBeInTheDocument()
+    expect(remove).toHaveBeenCalledWith(2)
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(2))
+  })
+
   it('asks the API for the next page', async () => {
     const list = vi.spyOn(playersApi, 'list').mockResolvedValue(page)
     renderWithProviders(<PlayersPage />)

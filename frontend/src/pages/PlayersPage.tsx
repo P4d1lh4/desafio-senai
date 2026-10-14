@@ -16,8 +16,10 @@ import { Pagination } from '../components/Pagination'
 import { Panel } from '../components/Panel'
 import { formatMoney } from '../format'
 import { PLAYER_SORT_LABELS } from '../labels'
+import { BuyPlayerDialog } from './players/BuyPlayerDialog'
 import { ConditionDialog } from './players/ConditionDialog'
 import { CreatePlayerDialog } from './players/CreatePlayerDialog'
+import { DeletePlayerDialog } from './players/DeletePlayerDialog'
 import { EditPlayerDialog } from './players/EditPlayerDialog'
 import { PlayerFilters } from './players/PlayerFilters'
 import type { PlayerFilterQuery } from './players/playerFilterSchema'
@@ -27,6 +29,8 @@ const PAGE_SIZE = 10
 const PLAYER_DIALOGS = {
   edit: EditPlayerDialog,
   condition: ConditionDialog,
+  buy: BuyPlayerDialog,
+  delete: DeletePlayerDialog,
 } satisfies Record<
   string,
   ComponentType<{ player: Player; onClose: () => void }>
@@ -116,6 +120,23 @@ export function PlayersPage() {
           >
             Condição
           </Button>
+          {player.club_id === null && (
+            <>
+              <Button
+                size="sm"
+                onClick={() => setAction({ kind: 'buy', player })}
+              >
+                Comprar
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => setAction({ kind: 'delete', player })}
+              >
+                Excluir
+              </Button>
+            </>
+          )}
         </div>
       ),
     },

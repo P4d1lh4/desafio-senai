@@ -15,6 +15,7 @@ interface ApiMutationOptions<TData, TVariables> {
 export interface ApiMutation<TData, TVariables> {
   submit: (variables: TVariables) => void
   isPending: boolean
+  isSuccess: boolean
   error: Error | null
   data: TData | undefined
   reset: () => void
@@ -26,7 +27,7 @@ export function useApiMutation<TData, TVariables>({
   onSuccess,
 }: ApiMutationOptions<TData, TVariables>): ApiMutation<TData, TVariables> {
   const queryClient = useQueryClient()
-  const { mutate, isPending, error, data, reset } = useMutation<
+  const { mutate, isPending, isSuccess, error, data, reset } = useMutation<
     TData,
     Error,
     TVariables
@@ -53,5 +54,5 @@ export function useApiMutation<TData, TVariables>({
     })
   }
 
-  return { submit, isPending, error, data, reset }
+  return { submit, isPending, isSuccess, error, data, reset }
 }
