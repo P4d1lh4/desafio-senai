@@ -3,7 +3,7 @@ import type { Formation, Player, Position } from '../../api/types'
 type Sector = 'GOL' | 'DEF' | 'MEI' | 'ATA'
 type LineSector = Exclude<Sector, 'GOL'>
 
-export interface LineupSlot {
+interface LineupSlot {
   label: string
   positions: readonly Position[]
 }
@@ -40,7 +40,7 @@ export function lineupSlots(formation: Formation): LineupSlot[] {
   ]
 }
 
-export function fitsSlot(player: Player, slot: LineupSlot): boolean {
+function fitsSlot(player: Player, slot: LineupSlot): boolean {
   return slot.positions.includes(player.position)
 }
 
