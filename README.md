@@ -366,7 +366,7 @@ Usei a ferramenta nestes pontos:
 - Nas rodadas de revisão do código.
 - Neste README.
 
-Usei a ferramenta para acelerar a implementação e para conferir cada regra do enunciado com testes independentes. A ferramenta escreveu o roteiro de testes da API a partir do enunciado, sem olhar a implementação. O roteiro encontrou divergências nos dois sentidos: erros da implementação e expectativas do roteiro que contradiziam o enunciado. Revisei cada parte gerada e conferi o resultado rodando o build, os testes, o lint e a aplicação no Docker.
+Usei a ferramenta para acelerar a implementação e para conferir cada regra do enunciado com testes independentes. A ferramenta escreveu o roteiro de testes da API a partir do enunciado, sem olhar a implementação. Ao rodar contra a API, as divergências que o roteiro encontrou estavam no próprio roteiro: expectativas que contradiziam o enunciado, corrigidas como descrito abaixo. As revisões de código também foram feitas com a ferramenta, em rodadas separadas da implementação, e cada etapa foi conferida rodando o build, os testes, o lint e a aplicação no Docker.
 
 O que aceitei, alterei ou descartei:
 
