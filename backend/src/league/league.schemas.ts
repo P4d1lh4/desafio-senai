@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { FORMATION_NAMES, STARTERS_PER_TEAM } from '../domain/match';
-import { bodyId } from '../http/schemas';
+import { bodyId, queryId } from '../http/schemas';
 
 export const lineupSchema = z.object({
   formation: z.enum(FORMATION_NAMES),
@@ -13,3 +13,19 @@ export const lineupSchema = z.object({
     ),
 });
 export type LineupChange = z.output<typeof lineupSchema>;
+
+export const matchSchema = z
+  .object({
+    home_club_id: bodyId(),
+    away_club_id: bodyId(),
+  })
+  .refine((match) => match.home_club_id !== match.away_club_id, {
+    path: ['away_club_id'],
+    message: 'deve ser diferente do mandante.',
+  });
+export type MatchRequest = z.output<typeof matchSchema>;
+
+export const matchesQuerySchema = z.object({
+  club_id: queryId().optional(),
+});
+export type MatchesQuery = z.output<typeof matchesQuerySchema>;
