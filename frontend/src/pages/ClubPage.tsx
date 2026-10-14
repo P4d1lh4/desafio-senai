@@ -7,11 +7,13 @@ import { PageHeader } from '../components/PageHeader'
 import { Panel } from '../components/Panel'
 import { formatMoney } from '../format'
 import { HistoryTab } from './club/HistoryTab'
+import { LineupTab } from './club/LineupTab'
 import { SquadTab } from './club/SquadTab'
 
 const TABS = [
   { id: 'elenco', label: 'Elenco', Content: SquadTab },
   { id: 'historico', label: 'Histórico', Content: HistoryTab },
+  { id: 'escalacao', label: 'Escalação', Content: LineupTab },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
