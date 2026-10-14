@@ -1,8 +1,36 @@
 import { BadRequestException } from '@nestjs/common';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
-import { purchaseSchema } from './market.schemas';
+import { purchaseSchema, transactionsQuerySchema } from './market.schemas';
 
 const pipe = new ZodValidationPipe(purchaseSchema);
+
+describe('transactionsQuerySchema (RN17 e RN18)', () => {
+  const queryPipe = new ZodValidationPipe(transactionsQuerySchema);
+
+  it.each([
+    [{}, {}],
+    [{ type: 'VENDA' }, { type: ['VENDA'] }],
+    [
+      { type: 'COMPRA,VENDA', player_id: '2' },
+      { type: ['COMPRA', 'VENDA'], player_id: 2 },
+    ],
+  ])('lê %j', (query, expected) => {
+    expect(queryPipe.transform(query)).toEqual(expected);
+  });
+
+  it.each([
+    { type: '' },
+    { type: 'venda' },
+    { type: 'COMPRA,venda' },
+    { type: 'VENDA,VENDA' },
+    { type: 'COMPRA, VENDA' },
+    { player_id: '0' },
+    { player_id: '' },
+    { player_id: 'abc' },
+  ])('recusa %j com 400', (query) => {
+    expect(() => queryPipe.transform(query)).toThrow(BadRequestException);
+  });
+});
 
 describe('purchaseSchema (Limites de cada campo e RN01)', () => {
   it('lê o clube e o fim da fidelidade e ignora valores em moedas', () => {

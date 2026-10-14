@@ -3,6 +3,7 @@ import type { ContractStatus, TransactionType } from '../domain/market';
 import { centsToAmount } from '../domain/money';
 import type { PurchaseReceipt, SaleReceipt } from './market.service';
 import type { TransactionView } from './transaction.record';
+import type { TransactionHistory } from './transactions.service';
 
 export interface TransactionResponse {
   id: number;
@@ -63,6 +64,33 @@ export function presentPurchase(receipt: PurchaseReceipt): PurchaseResponse {
       status: receipt.contract.status,
     },
     club_cash: centsToAmount(receipt.clubCash),
+  };
+}
+
+export interface TransactionHistoryResponse {
+  data: TransactionResponse[];
+  summary: {
+    total_spent: number;
+    total_received: number;
+    total_fees: number;
+    total_penalties: number;
+    total_profit: number;
+  };
+}
+
+export function presentTransactionHistory({
+  transactions,
+  summary,
+}: TransactionHistory): TransactionHistoryResponse {
+  return {
+    data: transactions.map(presentTransaction),
+    summary: {
+      total_spent: centsToAmount(summary.totalSpent),
+      total_received: centsToAmount(summary.totalReceived),
+      total_fees: centsToAmount(summary.totalFees),
+      total_penalties: centsToAmount(summary.totalPenalties),
+      total_profit: centsToAmount(summary.totalProfit),
+    },
   };
 }
 
