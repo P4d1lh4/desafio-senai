@@ -91,9 +91,25 @@ export function duelist(spec: DuelistSpec): PlayerBody {
   };
 }
 
-export interface ClubBody {
-  name: string;
-  acronym: string;
+export function omit<T extends object>(
+  value: T,
+  field: keyof T,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([key]) => key !== field),
+  );
+}
+
+export function jsonWithLiteral(
+  body: object,
+  field: string,
+  literal: string,
+): string {
+  const marker = `__${field}__`;
+  return JSON.stringify({ ...body, [field]: marker }).replace(
+    `"${marker}"`,
+    literal,
+  );
 }
 
 export const CLUB_NAME_60 =
