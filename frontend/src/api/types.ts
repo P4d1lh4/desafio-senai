@@ -153,6 +153,7 @@ export interface Purchase extends Transaction {
 }
 
 export interface Sale extends Transaction {
+  profit: number
   purchase_value: number
   remaining_days: number
   penalty_rate: number

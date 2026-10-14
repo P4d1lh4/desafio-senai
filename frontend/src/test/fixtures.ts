@@ -1,4 +1,4 @@
-import type { Club, Player } from '../api/types'
+import type { Club, Player, SquadPlayer } from '../api/types'
 
 export function makePlayer(overrides: Partial<Player> = {}): Player {
   return {
@@ -19,6 +19,21 @@ export function makePlayer(overrides: Partial<Player> = {}): Player {
     potential: 86,
     overall: 75,
     club_id: null,
+    ...overrides,
+  }
+}
+
+export function makeSquadPlayer(
+  overrides: Partial<SquadPlayer> = {},
+): SquadPlayer {
+  return {
+    ...makePlayer({ club_id: 1 }),
+    contract: {
+      purchase_value: 37,
+      loyalty_until: '2027-03-02T10:15:00-03:00',
+      remaining_days: 120,
+      penalty_rate: 10,
+    },
     ...overrides,
   }
 }

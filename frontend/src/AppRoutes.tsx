@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from './components/AppLayout'
+import { ClubPage } from './pages/ClubPage'
 import { ClubsPage } from './pages/ClubsPage'
 import { MatchesPage } from './pages/MatchesPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -13,6 +14,7 @@ export function AppRoutes() {
         <Route index element={<Navigate to="/jogadores" replace />} />
         <Route path="jogadores" element={<PlayersPage />} />
         <Route path="clubes" element={<ClubsPage />} />
+        <Route path="clubes/:clubId" element={<ClubPage />} />
         <Route path="partidas" element={<MatchesPage />} />
         <Route path="classificacao" element={<StandingsPage />} />
         <Route path="*" element={<NotFoundPage />} />

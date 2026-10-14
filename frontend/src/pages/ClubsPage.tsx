@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useClubs } from '../api/clubs'
 import { type Club, CLUB_SORTS, type ClubSort } from '../api/types'
 import { Button } from '../components/Button'
@@ -13,7 +14,12 @@ const columns: Column<Club>[] = [
   {
     header: 'Nome',
     cell: (club) => (
-      <span className="font-medium text-slate-900">{club.name}</span>
+      <Link
+        to={`/clubes/${club.id}`}
+        className="font-medium text-brand-700 hover:underline"
+      >
+        {club.name}
+      </Link>
     ),
   },
   { header: 'Sigla', cell: (club) => club.acronym },
