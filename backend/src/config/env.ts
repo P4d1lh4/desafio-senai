@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+function isSingleOrigin(value: string): boolean {
+  return URL.canParse(value) && new URL(value).origin === value;
+}
+
 const envSchema = z.object({
   DATABASE_URL: z.url({
     protocol: /^postgres(ql)?$/,
@@ -12,6 +16,12 @@ const envSchema = z.object({
     .min(1)
     .max(65535)
     .default(3000),
+  CORS_ORIGIN: z
+    .string({
+      error:
+        'CORS_ORIGIN deve ser uma única origem, como http://localhost:5173, sem barra no final ("*" não é aceito).',
+    })
+    .refine(isSingleOrigin),
 });
 
 export type Env = z.infer<typeof envSchema>;
