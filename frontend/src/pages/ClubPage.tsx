@@ -6,9 +6,13 @@ import { DetailList } from '../components/DetailList'
 import { PageHeader } from '../components/PageHeader'
 import { Panel } from '../components/Panel'
 import { formatMoney } from '../format'
+import { HistoryTab } from './club/HistoryTab'
 import { SquadTab } from './club/SquadTab'
 
-const TABS = [{ id: 'elenco', label: 'Elenco', Content: SquadTab }] as const
+const TABS = [
+  { id: 'elenco', label: 'Elenco', Content: SquadTab },
+  { id: 'historico', label: 'Histórico', Content: HistoryTab },
+] as const
 
 type TabId = (typeof TABS)[number]['id']
 
