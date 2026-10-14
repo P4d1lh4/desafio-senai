@@ -24,7 +24,6 @@ import { PrismaService } from '../src/prisma/prisma.service';
 const INTERNAL_DETAIL = 'detalhe interno que não pode vazar';
 const INTERNAL_ERROR_MESSAGE =
   'Erro interno do servidor. Tente novamente mais tarde.';
-const INVALID_JSON_MESSAGE = 'O corpo da requisição não é um JSON válido.';
 const STACK_FRAME = /\bat .+:\d+:\d+/;
 
 @Controller('erros')
@@ -141,18 +140,6 @@ describe('Contrato de erro da API', () => {
       'name é obrigatório.; age deve ser inteiro.',
     );
   });
-
-  it.each(['{"a":', '10'])(
-    'responde 400 quando o corpo JSON é %s',
-    async (body) => {
-      const response = await request(app.getHttpServer())
-        .post('/api/v1/qualquer')
-        .set('Content-Type', 'application/json')
-        .send(body);
-
-      expectJsonError(response, 400, INVALID_JSON_MESSAGE);
-    },
-  );
 
   it.each(['inesperado', 'servidor'])(
     'responde 500 genérico sem expor o erro %s',

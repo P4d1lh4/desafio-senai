@@ -1,4 +1,8 @@
-import { HttpException, type INestApplication } from '@nestjs/common';
+import {
+  HttpException,
+  type INestApplication,
+  type PipeTransform,
+} from '@nestjs/common';
 import { json, type NextFunction, type Request, type Response } from 'express';
 
 const INVALID_JSON_MESSAGE = 'O corpo da requisição não é um JSON válido.';
@@ -19,9 +23,15 @@ function isBodyParserError(error: unknown): error is BodyParserError {
   );
 }
 
-function toHttpException(
+class UnreadableBody {
+  constructor(readonly error: HttpException) {}
+}
+
+// Nos pedidos sem corpo (consultas, exclusão e venda), um corpo enviado é ignorado:
+// o erro do parser fica guardado no lugar do corpo e só responde na rota que o lê.
+function deferBodyError(
   error: unknown,
-  _request: Request,
+  request: Request,
   _response: Response,
   next: NextFunction,
 ): void {
@@ -33,9 +43,20 @@ function toHttpException(
     error.type === 'entity.parse.failed'
       ? INVALID_JSON_MESSAGE
       : UNREADABLE_BODY_MESSAGE;
-  next(new HttpException(message, error.status));
+  request.body = new UnreadableBody(new HttpException(message, error.status));
+  next();
 }
 
-export function registerJsonBodyParser(app: INestApplication): void {
-  app.use(json(), toHttpException);
+class RejectUnreadableBody implements PipeTransform {
+  transform(value: unknown): unknown {
+    if (value instanceof UnreadableBody) {
+      throw value.error;
+    }
+    return value;
+  }
+}
+
+export function registerJsonBody(app: INestApplication): void {
+  app.use(json(), deferBodyError);
+  app.useGlobalPipes(new RejectUnreadableBody());
 }
