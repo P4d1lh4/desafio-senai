@@ -1,7 +1,7 @@
 import type { LoyaltyEnd } from './dates';
 import { CLUB_NAME_60, type PlayerBody } from './factories';
 import { api, type ApiResponse } from './http';
-import { id, obj, objects, str, type JsonObject } from './json';
+import { id, obj, objects, str, type Json, type JsonObject } from './json';
 import {
   compareNames,
   positionRank,
@@ -44,22 +44,30 @@ export const CLUBS = {
 
 export type ClubKey = keyof typeof CLUBS;
 
-export function ensureStatus(
+export function ensureStatusBody(
   response: ApiResponse,
   status: number,
   label: string,
-): JsonObject {
+): Json | undefined {
   if (response.status !== status) {
     throw new Error(
       `${label} respondeu ${response.status} em vez de ${status}: ${response.text}`,
     );
   }
-  return obj(response.body);
+  return response.body;
+}
+
+export function ensureStatus(
+  response: ApiResponse,
+  status: number,
+  label: string,
+): JsonObject {
+  return obj(ensureStatusBody(response, status, label));
 }
 
 export async function ensureClub(key: ClubKey): Promise<number> {
   const plan: ClubPlan = CLUBS[key];
-  const listing = ensureStatus(await api.get('/clubs'), 200, 'GET /clubs');
+  const listing = ensureStatusBody(await api.get('/clubs'), 200, 'GET /clubs');
   const existing = objects(listing).find((club) => club.name === plan.name);
   if (existing) {
     return id(existing.id);

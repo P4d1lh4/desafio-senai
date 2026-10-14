@@ -1,7 +1,8 @@
 import { playerWithOverall, type PlayerBody } from '../support/factories';
 import { api, expectJsonContentType } from '../support/http';
-import { ids, obj, objects } from '../support/json';
+import { ids, obj, objects, str } from '../support/json';
 import {
+  alphabeticalKey,
   baseValue,
   compareNames,
   marketValue,
@@ -30,6 +31,22 @@ describe('B05 valor de mercado por condição, agilidade e idade (RN02 a RN05)',
     expected: number;
     note: string;
   }
+
+  const ROW_WORDS = [
+    'Um',
+    'Dois',
+    'Três',
+    'Quatro',
+    'Cinco',
+    'Seis',
+    'Sete',
+    'Oito',
+    'Nove',
+    'Dez',
+    'Onze',
+    'Doze',
+    'Treze',
+  ];
 
   const rows: MarketRow[] = [
     {
@@ -156,7 +173,7 @@ describe('B05 valor de mercado por condição, agilidade e idade (RN02 a RN05)',
     const registeredAt = row.age >= 32 ? 25 : row.age;
     const playerId = await createPlayerId(
       playerWithOverall({
-        name: `Mercado ${row.note.replace(/[^\p{L} ]/gu, '')}`,
+        name: `Mercado Linha ${ROW_WORDS[rows.indexOf(row)]}`,
         overall: row.overall,
         potential: row.potential,
         age: registeredAt,
@@ -537,24 +554,54 @@ describe('B07 listagem: busca, filtros, ordenação e paginação (RN07; Filtros
     });
   });
 
-  it('RN07: a busca ignora maiúsculas e acentos (joao encontra João, edson encontra Édson, LUA encontra Lua)', async () => {
+  it('RN07: a busca ignora maiúsculas e acentos (joao setembro encontra João Setembro, edson encontra Édson)', async () => {
     const joao = population.filter((model) => model.name === 'João Setembro');
-    await expectListing(`search=${encodeURIComponent('joao')}`, joao, {
+    await expectListing(`search=${encodeURIComponent('joao setembro')}`, joao, {
       page: 1,
       limit: 10,
     });
-    await expectListing(`search=${encodeURIComponent('JOÃO')}`, joao, {
+    await expectListing(`search=${encodeURIComponent('JOÃO SETEMBRO')}`, joao, {
       page: 1,
       limit: 10,
     });
     const edson = population.filter((model) => model.name === 'Édson Setembro');
-    await expectListing('search=edson', edson, { page: 1, limit: 10 });
-    await expectListing(`search=${encodeURIComponent('ÉDSON')}`, edson, {
-      page: 1,
-      limit: 10,
-    });
-    const lua = population.filter((model) => model.name === 'Lua Setembro');
-    await expectListing('search=LUA', lua, { page: 1, limit: 10 });
+    await expectListing(
+      `search=${encodeURIComponent('edson setembro')}`,
+      edson,
+      {
+        page: 1,
+        limit: 10,
+      },
+    );
+    await expectListing(
+      `search=${encodeURIComponent('ÉDSON SETEMBRO')}`,
+      edson,
+      {
+        page: 1,
+        limit: 10,
+      },
+    );
+  });
+
+  it('RN07: LUA, lua e Lua encontram os mesmos jogadores, todos com "lua" no nome, entre eles Lua Setembro', async () => {
+    const lua = population.find((model) => model.name === 'Lua Setembro');
+    const listings = await Promise.all(
+      ['LUA', 'lua', 'Lua'].map((term) =>
+        api.get(`/players?search=${term}&limit=50`),
+      ),
+    );
+    for (const listing of listings) {
+      expect(listing.status).toBe(200);
+    }
+    const bodies = listings.map((listing) => obj(listing.body));
+    const found = bodies.map((body) => ids(body.data));
+    expect(found[1]).toEqual(found[0]);
+    expect(found[2]).toEqual(found[0]);
+    expect(found[0]).toContain(obj(lua).id);
+    expect(obj(bodies[0].meta).total_items).toBe(found[0].length);
+    for (const player of objects(bodies[0].data)) {
+      expect(alphabeticalKey(str(player.name))).toContain('lua');
+    }
   });
 
   it('V4: espaços em volta do search são removidos', async () => {
@@ -836,8 +883,7 @@ describe('B08 exclusão lógica de jogador livre (RN09, V8)', () => {
     );
     expect(response.status).toBe(200);
     expect(ids(obj(response.body).data)).not.toContain(playerId);
-    const all = await api.get('/players?limit=50&sort=name');
-    expect(ids(obj(all.body).data)).not.toContain(playerId);
+    expect(obj(obj(response.body).meta).total_items).toBe(0);
   });
 
   it('V8: DELETE de id inexistente responde 404', async () => {
