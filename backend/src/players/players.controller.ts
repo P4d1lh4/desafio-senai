@@ -9,21 +9,29 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   Res,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { ApiZodBody } from '../http/api-docs';
+import { ApiZodBody, ApiZodQuery } from '../http/api-docs';
 import { resourceLocation } from '../http/location';
 import { ParseIdPipe } from '../http/parse-id.pipe';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
-import { presentPlayer, type PlayerResponse } from './player.presenter';
+import {
+  presentPlayer,
+  presentPlayerPage,
+  type PlayerPageResponse,
+  type PlayerResponse,
+} from './player.presenter';
 import {
   conditionChangeSchema,
   createPlayerSchema,
+  listPlayersQuerySchema,
   updatePlayerSchema,
   type ConditionChange,
   type PlayerEdit,
+  type PlayerListQuery,
   type PlayerRegistration,
 } from './players.schemas';
 import { PlayersService } from './players.service';
@@ -32,6 +40,18 @@ import { PlayersService } from './players.service';
 @Controller('players')
 export class PlayersController {
   constructor(private readonly players: PlayersService) {}
+
+  @Get()
+  @ApiOperation({
+    summary: 'Lista jogadores com busca, filtros, ordenação e paginação (RN07)',
+  })
+  @ApiZodQuery(listPlayersQuerySchema)
+  async list(
+    @Query(new ZodValidationPipe(listPlayersQuerySchema))
+    query: PlayerListQuery,
+  ): Promise<PlayerPageResponse> {
+    return presentPlayerPage(await this.players.list(query));
+  }
 
   @Get(':id')
   @ApiOperation({

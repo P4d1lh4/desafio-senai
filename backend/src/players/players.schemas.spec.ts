@@ -4,6 +4,7 @@ import { ZodValidationPipe } from '../http/zod-validation.pipe';
 import {
   conditionChangeSchema,
   createPlayerSchema,
+  listPlayersQuerySchema,
   updatePlayerSchema,
 } from './players.schemas';
 
@@ -162,4 +163,84 @@ describe('conditionChangeSchema', () => {
       );
     },
   );
+});
+
+describe('listPlayersQuerySchema (Filtros e query params aceitos)', () => {
+  it('usa os padrões e ignora parâmetros fora da tabela', () => {
+    expect(parse(listPlayersQuerySchema, { foo: 'bar' })).toEqual({
+      sort: ['name'],
+      page: 1,
+      limit: 10,
+    });
+  });
+
+  it('lê todos os filtros combinados', () => {
+    expect(
+      parse(listPlayersQuerySchema, {
+        search: '  meia   lua ',
+        position: 'MEI',
+        condition: 'APTO',
+        free: 'false',
+        club_id: '3',
+        min_age: '16',
+        max_age: '45',
+        min_value: '0.5',
+        max_value: '550',
+        sort: 'value_desc,age_asc',
+        page: '2',
+        limit: '50',
+      }),
+    ).toEqual({
+      search: 'meia lua',
+      position: 'MEI',
+      condition: 'APTO',
+      free: false,
+      club_id: 3,
+      min_age: 16,
+      max_age: 45,
+      min_value: 50,
+      max_value: 55000,
+      sort: ['value_desc', 'age_asc'],
+      page: 2,
+      limit: 50,
+    });
+  });
+
+  it.each([
+    { position: 'mei' },
+    { position: '' },
+    { condition: 'apto' },
+    { free: 'TRUE' },
+    { sort: 'POSITION' },
+    { sort: 'value_asc,value_desc' },
+    { sort: 'name,name' },
+    { sort: 'name,age_asc,position' },
+    { sort: 'name,' },
+    { sort: 'name, age_asc' },
+    { sort: '' },
+    { free: 'true', club_id: '1' },
+    { min_age: '30', max_age: '20' },
+    { min_value: '50', max_value: '10' },
+    { min_age: '15' },
+    { max_value: '550.01' },
+    { min_value: '10.555' },
+    { club_id: '01' },
+    { page: '0' },
+    { limit: '0' },
+    { limit: '51' },
+    { search: ' a ' },
+    { search: '' },
+    { search: 'a'.repeat(101) },
+    { search: 'meia\tlua' },
+  ])('recusa %j com 400', (query) => {
+    expect(() => parse(listPlayersQuerySchema, query)).toThrow(
+      BadRequestException,
+    );
+  });
+
+  it('aceita free=false junto com club_id', () => {
+    expect(
+      parse(listPlayersQuerySchema, { free: 'false', club_id: '1' }),
+    ).toMatchObject({ free: false, club_id: 1 });
+  });
 });

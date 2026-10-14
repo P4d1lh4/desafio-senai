@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
+import { findClub } from '../clubs/club.record';
 import { BusinessRuleError } from '../domain/errors';
 import {
   calculateBaseValue,
@@ -6,6 +8,7 @@ import {
   isConditionChangeAllowed,
   type Condition,
 } from '../domain/player';
+import { listPlayers, type PlayerPage } from '../domain/player-listing';
 import { decimalFromCents } from '../prisma/columns';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -15,11 +18,52 @@ import {
   toPlayerView,
   type PlayerView,
 } from './player.record';
-import type { PlayerEdit, PlayerRegistration } from './players.schemas';
+import type {
+  PlayerEdit,
+  PlayerListQuery,
+  PlayerRegistration,
+} from './players.schemas';
+
+function clubFilter({
+  free,
+  club_id: clubId,
+}: PlayerListQuery): Prisma.PlayerWhereInput['clubId'] {
+  if (clubId !== undefined) {
+    return clubId;
+  }
+  if (free === undefined) {
+    return undefined;
+  }
+  return free ? null : { not: null };
+}
 
 @Injectable()
 export class PlayersService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async list(query: PlayerListQuery): Promise<PlayerPage<PlayerView>> {
+    if (query.club_id !== undefined) {
+      await findClub(this.prisma, query.club_id);
+    }
+    const records = await this.prisma.player.findMany({
+      where: {
+        deletedAt: null,
+        position: query.position,
+        condition: query.condition,
+        clubId: clubFilter(query),
+        age: { gte: query.min_age, lte: query.max_age },
+      },
+      include: PLAYER_WITH_CLUB,
+    });
+    return listPlayers(records.map(toPlayerView), {
+      search: query.search,
+      minValue: query.min_value,
+      maxValue: query.max_value,
+      sort: query.sort,
+      page: query.page,
+      limit: query.limit,
+    });
+  }
 
   async create(registration: PlayerRegistration): Promise<PlayerView> {
     const { attributes, ...fields } = registration;
