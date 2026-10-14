@@ -1,5 +1,5 @@
 import { useClub } from '../../api/clubs'
-import { useLineup } from '../../api/league'
+import { useLineup, useSaveLineup } from '../../api/league'
 import type { Lineup, Player } from '../../api/types'
 import { Alert } from '../../components/Alert'
 import { ConditionBadge } from '../../components/ConditionBadge'
@@ -42,6 +42,32 @@ function LineupStatus({ lineup }: { lineup: Lineup }) {
 export function LineupTab({ clubId }: { clubId: number }) {
   const club = useClub(clubId)
   const lineup = useLineup(clubId)
+  const saveLineup = useSaveLineup(clubId)
+
+  function formContent() {
+    if (lineup.error) {
+      return (
+        <p className="text-sm text-slate-500">
+          Carregue a escalação atual para escolher os titulares.
+        </p>
+      )
+    }
+    if (!club.data || !lineup.data || club.isFetching || lineup.isFetching) {
+      return (
+        <p className="text-sm text-slate-500">
+          Carregando elenco e escalação...
+        </p>
+      )
+    }
+    return (
+      <LineupForm
+        key={lineup.dataUpdatedAt}
+        squad={club.data.players}
+        lineup={lineup.data}
+        saveLineup={saveLineup}
+      />
+    )
+  }
 
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
@@ -60,21 +86,7 @@ export function LineupTab({ clubId }: { clubId: number }) {
           />
         </div>
       </Panel>
-      <Panel title="Escolher titulares">
-        {club.data && lineup.data ? (
-          <LineupForm
-            clubId={clubId}
-            squad={club.data.players}
-            lineup={lineup.data}
-          />
-        ) : (
-          <p className="text-sm text-slate-500">
-            {lineup.error
-              ? 'Carregue a escalação atual para escolher os titulares.'
-              : 'Carregando elenco e escalação...'}
-          </p>
-        )}
-      </Panel>
+      <Panel title="Escolher titulares">{formContent()}</Panel>
     </div>
   )
 }

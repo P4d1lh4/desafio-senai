@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { clubsApi } from '../../api/clubs'
 import { leagueApi } from '../../api/league'
+import { queryKeys } from '../../api/queryKeys'
 import type { ClubDetail, Lineup } from '../../api/types'
 import { makeClub, makePlayer, makeSquadPlayer } from '../../test/fixtures'
 import { renderWithProviders } from '../../test/renderWithProviders'
@@ -123,6 +124,59 @@ describe('LineupTab', () => {
         screen.getByText('Escalação completa: o clube pode jogar partidas.'),
       ).toBeInTheDocument(),
     )
+  })
+
+  it('rebuilds the slots from the refetched lineup and hides the form while it loads', async () => {
+    const startingIds = [30, 32, 31, 33, 34]
+    vi.spyOn(clubsApi, 'get').mockResolvedValue(club)
+    const lineupRequest = vi.spyOn(leagueApi, 'lineup').mockResolvedValue({
+      club_id: 1,
+      formation: '2-1-1',
+      complete: true,
+      players: startingIds.map((id) =>
+        makePlayer(squadPlayers.find((player) => player.id === id)),
+      ),
+    })
+    const saveLineup = vi.spyOn(leagueApi, 'saveLineup')
+    const { queryClient } = renderWithProviders(<LineupTab clubId={1} />)
+    await waitFor(() => expect(slot('Defesa 2')).toHaveValue('31'))
+
+    const withoutSold = squadPlayers.filter((player) => player.id !== 31)
+    vi.spyOn(clubsApi, 'get').mockResolvedValue({
+      ...club,
+      players: withoutSold,
+    })
+    let answerLineup: (lineup: Lineup) => void = () => {}
+    lineupRequest.mockReturnValue(
+      new Promise((resolve) => {
+        answerLineup = resolve
+      }),
+    )
+    act(() => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.clubs.all })
+    })
+
+    await waitFor(() =>
+      expect(screen.queryByLabelText('Formação')).not.toBeInTheDocument(),
+    )
+    act(() =>
+      answerLineup({
+        club_id: 1,
+        formation: '2-1-1',
+        complete: false,
+        players: withoutSold
+          .filter((player) => startingIds.includes(player.id))
+          .map((player) => makePlayer(player)),
+      }),
+    )
+
+    await waitFor(() => expect(slot('Defesa 2')).toHaveValue(''))
+    expect(slot('Defesa 1')).toHaveValue('32')
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar escalação' }))
+    expect(
+      await screen.findByText('Escolha o titular desta vaga.'),
+    ).toBeInTheDocument()
+    expect(saveLineup).not.toHaveBeenCalled()
   })
 
   it('asks for the formation and every slot before sending', async () => {

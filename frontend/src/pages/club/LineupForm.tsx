@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
-import { useSaveLineup } from '../../api/league'
+import type { useSaveLineup } from '../../api/league'
 import {
   type Formation,
   FORMATIONS,
@@ -24,9 +24,9 @@ const lineupSchema = z.object({
 const EMPTY_SLOTS = ['', '', '', '', '']
 
 interface LineupFormProps {
-  clubId: number
   squad: readonly Player[]
   lineup: Lineup
+  saveLineup: ReturnType<typeof useSaveLineup>
 }
 
 function isFormation(value: string | undefined): value is Formation {
@@ -41,8 +41,7 @@ function optionLabel(player: Player) {
   return `${player.name} · ${player.position} · overall ${player.overall}${condition}`
 }
 
-export function LineupForm({ clubId, squad, lineup }: LineupFormProps) {
-  const saveLineup = useSaveLineup(clubId)
+export function LineupForm({ squad, lineup, saveLineup }: LineupFormProps) {
   const {
     register,
     handleSubmit,
