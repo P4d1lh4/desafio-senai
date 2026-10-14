@@ -1,6 +1,7 @@
 import {
   fitsFormation,
   formTeam,
+  isLineupComplete,
   matchAttributeValue,
   matchResult,
   playMatch,
@@ -74,6 +75,16 @@ describe('fitsFormation (RN19)', () => {
     ['3-1', ['GOL', 'ZAG', 'LAT', 'LAT']],
   ])('recusa %s com %j', (formation, positions) => {
     expect(fitsFormation(positions, formation)).toBe(false);
+  });
+});
+
+describe('isLineupComplete (RN19)', () => {
+  it.each([
+    [5, true],
+    [4, false],
+    [0, false],
+  ])('%i titulares formam escalação completa: %s', (count, complete) => {
+    expect(isLineupComplete(count)).toBe(complete);
   });
 });
 

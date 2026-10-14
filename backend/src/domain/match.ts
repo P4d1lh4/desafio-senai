@@ -79,6 +79,10 @@ export function fitsFormation(
   );
 }
 
+export function isLineupComplete(starterCount: number): boolean {
+  return starterCount === STARTERS_PER_TEAM;
+}
+
 export interface Starter {
   readonly id: number;
   readonly name: string;
@@ -116,7 +120,7 @@ export function formTeam(
   const notATeam = new Error(
     `A escalação do clube ${clubId} não forma um time.`,
   );
-  if (starters.length !== STARTERS_PER_TEAM) {
+  if (!isLineupComplete(starters.length)) {
     throw notATeam;
   }
   const [goalkeeper, ...outfield] = [...starters].sort(compareSquadOrder);
