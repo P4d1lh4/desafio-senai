@@ -45,7 +45,7 @@ function ClubTabs({ clubId }: { clubId: number }) {
       <div
         role="tablist"
         aria-label="Seções do clube"
-        className="flex gap-1 overflow-x-auto border-b border-slate-200"
+        className="flex gap-1 border-b border-slate-200"
       >
         {TABS.map((tab) => (
           <button

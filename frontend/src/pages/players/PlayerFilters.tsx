@@ -42,11 +42,11 @@ export function PlayerFilters({ clubs, onApply }: PlayerFiltersProps) {
       aria-label="Filtros de jogadores"
       onSubmit={handleSubmit(onApply)}
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-6">
         <FormField
           label="Buscar pelo nome"
           error={errors.search?.message}
-          className="sm:col-span-2"
+          className="col-span-2"
         >
           <TextInput
             type="search"
@@ -139,12 +139,12 @@ export function PlayerFilters({ clubs, onApply }: PlayerFiltersProps) {
             {...register('max_value')}
           />
         </FormField>
-      </div>
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" onClick={clearFilters}>
-          Limpar filtros
-        </Button>
-        <Button type="submit">Filtrar</Button>
+        <div className="col-span-2 flex flex-wrap items-end justify-end gap-2">
+          <Button variant="secondary" onClick={clearFilters}>
+            Limpar filtros
+          </Button>
+          <Button type="submit">Filtrar</Button>
+        </div>
       </div>
     </form>
   )
