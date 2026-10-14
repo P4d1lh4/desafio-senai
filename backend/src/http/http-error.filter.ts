@@ -8,11 +8,23 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { DomainError, type DomainErrorKind } from '../domain/errors';
 
 const INTERNAL_ERROR_MESSAGE =
   'Erro interno do servidor. Tente novamente mais tarde.';
 const ROUTE_NOT_FOUND_MESSAGE = 'Rota não encontrada.';
 const FALLBACK_MESSAGE = 'Não foi possível processar a requisição.';
+
+const STATUS_BY_DOMAIN_ERROR: Readonly<Record<DomainErrorKind, HttpStatus>> = {
+  invalid: HttpStatus.BAD_REQUEST,
+  not_found: HttpStatus.NOT_FOUND,
+  conflict: HttpStatus.CONFLICT,
+};
+
+interface ClientError {
+  status: number;
+  message: string;
+}
 
 function isClientError(exception: unknown): exception is HttpException {
   return exception instanceof HttpException && exception.getStatus() < 500;
@@ -34,6 +46,25 @@ function messageOf(exception: HttpException, request: Request): string {
     : FALLBACK_MESSAGE;
 }
 
+function asClientError(
+  exception: unknown,
+  request: Request,
+): ClientError | null {
+  if (exception instanceof DomainError) {
+    return {
+      status: STATUS_BY_DOMAIN_ERROR[exception.kind],
+      message: exception.message,
+    };
+  }
+  if (isClientError(exception)) {
+    return {
+      status: exception.getStatus(),
+      message: messageOf(exception, request),
+    };
+  }
+  return null;
+}
+
 @Catch()
 export class HttpErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpErrorFilter.name);
@@ -42,10 +73,11 @@ export class HttpErrorFilter implements ExceptionFilter {
     const http = host.switchToHttp();
     const response = http.getResponse<Response>();
 
-    if (isClientError(exception)) {
-      response.status(exception.getStatus()).json({
-        message: messageOf(exception, http.getRequest<Request>()),
-      });
+    const clientError = asClientError(exception, http.getRequest<Request>());
+    if (clientError !== null) {
+      response
+        .status(clientError.status)
+        .json({ message: clientError.message });
       return;
     }
 

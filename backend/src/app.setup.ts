@@ -4,6 +4,8 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { Env } from './config/env';
 import { HttpErrorFilter } from './http/http-error.filter';
 import { registerJsonBodyParser } from './http/json-body';
+import { API_PREFIX } from './http/location';
+import { rejectMalformedPath } from './http/path-encoding';
 import { logRequest } from './http/request-logger';
 
 export const appOptions: NestApplicationOptions = { bodyParser: false };
@@ -15,8 +17,10 @@ export function configureApp(app: INestApplication): void {
   app.use(logRequest);
   // Em lista, o cors só envia Access-Control-Allow-Origin se a origem do pedido conferir.
   app.enableCors({ origin: [config.get('CORS_ORIGIN', { infer: true })] });
+  // O Express responderia 400 em inglês ao decodificar um id como %E0; para a API, é um recurso inexistente.
+  app.use(rejectMalformedPath);
   registerJsonBodyParser(app);
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix(API_PREFIX);
   app.useGlobalFilters(new HttpErrorFilter());
 
   const document = SwaggerModule.createDocument(
