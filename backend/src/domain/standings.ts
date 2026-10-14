@@ -1,3 +1,4 @@
+import { matchResult, type MatchResult } from './match';
 import { compareByNameThenId, type Named } from './text';
 
 export interface ScoredMatch {
@@ -22,12 +23,14 @@ export interface Standing {
 }
 
 type Outcome = 'wins' | 'draws' | 'losses';
+type Side = 'home' | 'away';
 type ClubRecord = Omit<Standing, 'position'>;
 
-const OUTCOME_BY_GOAL_BALANCE: Readonly<Record<number, Outcome>> = {
-  1: 'wins',
-  0: 'draws',
-  [-1]: 'losses',
+const OUTCOME_BY_SIDE: Readonly<
+  Record<Side, Readonly<Record<MatchResult, Outcome>>>
+> = {
+  home: { MANDANTE: 'wins', EMPATE: 'draws', VISITANTE: 'losses' },
+  away: { MANDANTE: 'losses', EMPATE: 'draws', VISITANTE: 'wins' },
 };
 
 const POINTS_PER_OUTCOME: Readonly<Record<Outcome, number>> = {
@@ -36,15 +39,27 @@ const POINTS_PER_OUTCOME: Readonly<Record<Outcome, number>> = {
   losses: 0,
 };
 
-function scoreFor(
-  clubId: number,
-  match: ScoredMatch,
-): { goalsFor: number; goalsAgainst: number } | null {
+interface ClubScore {
+  readonly outcome: Outcome;
+  readonly goalsFor: number;
+  readonly goalsAgainst: number;
+}
+
+function scoreFor(clubId: number, match: ScoredMatch): ClubScore | null {
+  const result = matchResult(match.homeGoals, match.awayGoals);
   if (match.homeClubId === clubId) {
-    return { goalsFor: match.homeGoals, goalsAgainst: match.awayGoals };
+    return {
+      outcome: OUTCOME_BY_SIDE.home[result],
+      goalsFor: match.homeGoals,
+      goalsAgainst: match.awayGoals,
+    };
   }
   if (match.awayClubId === clubId) {
-    return { goalsFor: match.awayGoals, goalsAgainst: match.homeGoals };
+    return {
+      outcome: OUTCOME_BY_SIDE.away[result],
+      goalsFor: match.awayGoals,
+      goalsAgainst: match.homeGoals,
+    };
   }
   return null;
 }
@@ -67,8 +82,7 @@ function recordOf(club: Named, matches: readonly ScoredMatch[]): ClubRecord {
     if (score === null) {
       return record;
     }
-    const outcome =
-      OUTCOME_BY_GOAL_BALANCE[Math.sign(score.goalsFor - score.goalsAgainst)];
+    const { outcome } = score;
     const goalsFor = record.goalsFor + score.goalsFor;
     const goalsAgainst = record.goalsAgainst + score.goalsAgainst;
     return {
