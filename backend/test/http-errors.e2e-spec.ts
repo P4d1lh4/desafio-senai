@@ -8,6 +8,7 @@ import {
   type INestApplication,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { Prisma } from '@prisma/client';
 import request, { type Response } from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
@@ -69,6 +70,15 @@ class ThrowingController {
   @Get('ids/:id')
   byId(@Param('id', ParseIdPipe) id: number): { id: number } {
     return { id };
+  }
+
+  @Get('banco/sigla-repetida')
+  duplicateAcronym(): never {
+    throw new Prisma.PrismaClientKnownRequestError(INTERNAL_DETAIL, {
+      code: 'P2002',
+      clientVersion: Prisma.prismaVersion.client,
+      meta: { modelName: 'Club', target: ['sigla'] },
+    });
   }
 }
 
@@ -189,4 +199,13 @@ describe('Contrato de erro da API', () => {
       expectJsonError(response, 404, 'Rota não encontrada.');
     },
   );
+
+  it('responde 409 em JSON à violação de unicidade do banco, sem expor o erro', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/api/v1/erros/banco/sigla-repetida',
+    );
+
+    expectJsonError(response, 409, 'Já existe um clube com essa sigla.');
+    expect(response.text).not.toContain(INTERNAL_DETAIL);
+  });
 });

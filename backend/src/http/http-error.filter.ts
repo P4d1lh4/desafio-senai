@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { DomainError, type DomainErrorKind } from '../domain/errors';
+import { uniqueViolationMessage } from '../prisma/unique-violation';
 
 const INTERNAL_ERROR_MESSAGE =
   'Erro interno do servidor. Tente novamente mais tarde.';
@@ -55,6 +56,10 @@ function asClientError(
       status: STATUS_BY_DOMAIN_ERROR[exception.kind],
       message: exception.message,
     };
+  }
+  const uniqueConflict = uniqueViolationMessage(exception);
+  if (uniqueConflict !== null) {
+    return { status: HttpStatus.CONFLICT, message: uniqueConflict };
   }
   if (isClientError(exception)) {
     return {
