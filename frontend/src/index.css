@@ -2,16 +2,22 @@
 
 @theme {
   --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe7ff;
   --color-brand-600: #1463ff;
   --color-brand-700: #0b4fd9;
+  --color-brand-800: #0a3fa8;
 }
 
 @layer base {
   body {
-    @apply bg-white text-slate-900 antialiased;
+    @apply bg-slate-50 text-slate-900 antialiased;
   }
 
   h1 {
     @apply text-2xl font-semibold tracking-tight;
+  }
+
+  h2 {
+    @apply text-base font-semibold tracking-tight text-slate-900;
   }
 }

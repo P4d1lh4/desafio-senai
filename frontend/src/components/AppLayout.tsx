@@ -18,8 +18,8 @@ function navLinkClassName({ isActive }: { isActive: boolean }) {
 export function AppLayout() {
   return (
     <>
-      <header className="border-b border-slate-200">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
           <Link
             to="/"
             className="flex items-center gap-2 text-xl font-bold tracking-tight"
@@ -40,9 +40,12 @@ export function AppLayout() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
         <Outlet />
       </main>
+      <footer className="mx-auto max-w-7xl px-4 pb-8 text-xs text-slate-500">
+        Datas e horas no horário de Brasília (UTC−3).
+      </footer>
     </>
   )
 }
