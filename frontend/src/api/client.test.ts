@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { API_BASE_URL } from '../config'
-import { ApiError, apiRequest } from './client'
+import { ApiError, apiDownload, apiRequest } from './client'
 
 function jsonResponse(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
@@ -98,6 +98,43 @@ describe('apiRequest', () => {
       status: null,
       message:
         'Não foi possível conectar à API. Verifique se o backend está em execução.',
+    })
+  })
+})
+
+describe('apiDownload', () => {
+  it('requests the file with the query and resolves to its content', async () => {
+    const csv = 'data_hora;tipo\n2026-11-05T16:40:00-03:00;VENDA\n'
+    const fetchMock = stubFetch(
+      new Response(csv, {
+        status: 200,
+        headers: { 'Content-Type': 'text/csv' },
+      }),
+    )
+
+    const file = await apiDownload('/clubs/1/transactions/export', {
+      type: 'VENDA',
+      player_id: undefined,
+    })
+
+    expect(await file.text()).toBe(csv)
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_BASE_URL}/clubs/1/transactions/export?type=VENDA`,
+      { method: 'GET' },
+    )
+  })
+
+  it('throws ApiError with the message of the JSON error body', async () => {
+    stubFetch(jsonResponse(404, { message: 'Jogador não encontrado.' }))
+
+    const error = await apiDownload('/clubs/1/transactions/export', {
+      player_id: 9,
+    }).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error).toMatchObject({
+      status: 404,
+      message: 'Jogador não encontrado.',
     })
   })
 })

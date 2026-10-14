@@ -2,9 +2,11 @@ import { API_BASE_URL } from '../config'
 
 type QueryValue = string | number | boolean | undefined
 
+export type QueryParams = Record<string, QueryValue>
+
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
-  query?: Record<string, QueryValue>
+  query?: QueryParams
   body?: unknown
 }
 
@@ -21,7 +23,7 @@ export class ApiError extends Error {
   }
 }
 
-function buildUrl(path: string, query: Record<string, QueryValue> = {}) {
+function buildUrl(path: string, query: QueryParams = {}) {
   const url = new URL(`${API_BASE_URL}${path}`)
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== '') {
@@ -42,10 +44,10 @@ async function readErrorMessage(response: Response) {
     : `A API respondeu com erro (HTTP ${response.status}).`
 }
 
-export async function apiRequest<T>(
+async function send(
   path: string,
-  { method = 'GET', query, body }: RequestOptions = {},
-): Promise<T> {
+  { method = 'GET', query, body }: RequestOptions,
+): Promise<Response> {
   const init: RequestInit =
     body === undefined
       ? { method }
@@ -64,8 +66,24 @@ export async function apiRequest<T>(
   if (!response.ok) {
     throw new ApiError(response.status, await readErrorMessage(response))
   }
+  return response
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const response = await send(path, options)
   if (response.status === 204) {
     return undefined as T
   }
   return (await response.json()) as T
+}
+
+export async function apiDownload(
+  path: string,
+  query?: QueryParams,
+): Promise<Blob> {
+  const response = await send(path, { query })
+  return response.blob()
 }
