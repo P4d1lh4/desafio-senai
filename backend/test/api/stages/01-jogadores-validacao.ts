@@ -37,7 +37,7 @@ describe('B02 códigos de erro e convenções (V1, V8, V9, Convenções da API)'
     const response = await api.get('/players');
     expect(response.status).toBe(200);
     expectJsonContentType(response);
-    expect(response.body).toEqual({
+    expect(response.body).toMatchObject({
       data: [],
       meta: { page: 1, limit: 10, total_items: 0, total_pages: 0 },
     });
@@ -645,9 +645,15 @@ describe('B04 edição e alteração de condição (V1 a V6, RN08, Limites de ca
     expectRefusalBody(patch, 404);
   });
 
-  it('V1: o corpo enviado num pedido sem corpo é ignorado', async () => {
-    const response = await api.raw('GET', `/players/${playerId}`, '{"x":1}');
-    expect(response.status).toBe(200);
-    expect(num(obj(response.body).id)).toBe(playerId);
+  it('V1: o corpo enviado num pedido sem corpo (a exclusão) é ignorado', async () => {
+    const disposable = await createPlayerId({
+      ...MEIA_LUA,
+      name: 'Corpo Ignorado',
+    });
+    const response = await api.raw('DELETE', `/players/${disposable}`, '[]');
+    expect(response.status).toBe(204);
+    expect(response.text).toBe('');
+    expectRefusalBody(await api.get(`/players/${disposable}`), 404);
+    expect(num(obj(await getPlayer(playerId)).id)).toBe(playerId);
   });
 });

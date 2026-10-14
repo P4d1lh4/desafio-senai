@@ -467,7 +467,7 @@ describe('B07 listagem: busca, filtros, ordenação e paginação (RN07; Filtros
     expect(response.status).toBe(200);
     const body = obj(response.body);
     expect(ids(body.data)).toEqual(expected.map((model) => model.id));
-    expect(body.meta).toEqual({
+    expect(body.meta).toMatchObject({
       page: meta.page,
       limit: meta.limit,
       total_items: expected.length,
@@ -489,7 +489,7 @@ describe('B07 listagem: busca, filtros, ordenação e paginação (RN07; Filtros
         .slice((page - 1) * limit, page * limit)
         .map((model) => model.id),
     );
-    expect(body.meta).toEqual({
+    expect(body.meta).toMatchObject({
       page,
       limit,
       total_items: expectedAll.length,

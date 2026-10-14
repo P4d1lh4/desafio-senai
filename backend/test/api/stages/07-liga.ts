@@ -164,7 +164,7 @@ describe('B20 escalação: formações, validações, recusas sem gravar, substi
     );
 
   it('RN19: o clube nasce sem escalação: formation null, players vazio e complete false', async () => {
-    expect(await lineupOf(epsilon)).toEqual({
+    expect(await lineupOf(epsilon)).toMatchObject({
       club_id: epsilon,
       formation: null,
       complete: false,

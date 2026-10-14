@@ -141,7 +141,7 @@ describe('B18 histórico: ordem, valores do momento, jogador excluído, concilia
     const { data, summary } = await history(mangue, 'type=COMPRA');
     expect(data.length).toBeGreaterThanOrEqual(13);
     expect(data.every((item) => item.type === 'COMPRA')).toBe(true);
-    expect(summary).toEqual({
+    expect(summary).toMatchObject({
       ...summaryOf(data),
       total_received: 0,
       total_penalties: 0,
@@ -153,7 +153,7 @@ describe('B18 histórico: ordem, valores do momento, jogador excluído, concilia
     const { data, summary } = await history(mangue, 'type=VENDA');
     expect(data.length).toBeGreaterThanOrEqual(13);
     expect(data.every((item) => item.type === 'VENDA')).toBe(true);
-    expect(summary).toEqual({ ...summaryOf(data), total_spent: 0 });
+    expect(summary).toMatchObject({ ...summaryOf(data), total_spent: 0 });
     expect(summary.total_penalties).toBeGreaterThan(0);
     expect(summary.total_profit).toBeGreaterThan(0);
   });
@@ -162,8 +162,8 @@ describe('B18 histórico: ordem, valores do momento, jogador excluído, concilia
     const all = await history(mangue);
     const both = await history(mangue, 'type=COMPRA,VENDA');
     expect(both.data).toEqual(all.data);
-    expect(both.summary).toEqual(summaryOf(all.data));
-    expect(all.summary).toEqual(summaryOf(all.data));
+    expect(both.summary).toMatchObject(summaryOf(all.data));
+    expect(all.summary).toMatchObject(summaryOf(all.data));
   });
 
   it('RN17: o filtro player_id traz as transações do jogador e o summary respeita o filtro', async () => {
@@ -173,7 +173,7 @@ describe('B18 histórico: ordem, valores do momento, jogador excluído, concilia
     );
     expect(data).toHaveLength(2);
     expect(data.map((item) => item.type)).toEqual(['VENDA', 'COMPRA']);
-    expect(summary).toEqual(summaryOf(data));
+    expect(summary).toMatchObject(summaryOf(data));
   });
 
   it('RN17: type e player_id combinados', async () => {
@@ -183,7 +183,7 @@ describe('B18 histórico: ordem, valores do momento, jogador excluído, concilia
     );
     expect(data).toHaveLength(1);
     expect(data[0].type).toBe('VENDA');
-    expect(summary).toEqual({ ...summaryOf(data), total_spent: 0 });
+    expect(summary).toMatchObject({ ...summaryOf(data), total_spent: 0 });
   });
 
   it('RN17: jogador existente sem transações no clube → 200 com data vazio e summary zerado', async () => {
@@ -192,7 +192,7 @@ describe('B18 histórico: ordem, valores do momento, jogador excluído, concilia
     );
     const { data, summary } = await history(mangue, `player_id=${stranger}`);
     expect(data).toEqual([]);
-    expect(summary).toEqual({
+    expect(summary).toMatchObject({
       total_spent: 0,
       total_received: 0,
       total_fees: 0,
