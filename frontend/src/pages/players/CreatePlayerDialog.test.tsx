@@ -74,6 +74,22 @@ describe('CreatePlayerDialog', () => {
     )
   })
 
+  it('describes the bond and condition the API returned', async () => {
+    vi.spyOn(playersApi, 'create').mockResolvedValue(
+      makePlayer({ condition: 'MAL_CONDICIONADO', club_id: 1 }),
+    )
+    renderWithProviders(<CreatePlayerDialog onClose={() => undefined} />)
+
+    fillForm('Meia Lua')
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar jogador' }))
+
+    expect(
+      await screen.findByText(
+        'Meia Lua foi cadastrado como contratado e mal condicionado.',
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('keeps the form open and shows the API message on refusal', async () => {
     vi.spyOn(playersApi, 'create').mockRejectedValue(
       new Error('A soma dos seis atributos passa de 480.'),

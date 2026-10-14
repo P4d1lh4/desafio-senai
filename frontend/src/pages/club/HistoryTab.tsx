@@ -84,6 +84,8 @@ function playersInHistory(transactions: readonly Transaction[] = []) {
 
 export function HistoryTab({ clubId }: { clubId: number }) {
   const [filters, setFilters] = useState<TransactionFilters>(NO_FILTERS)
+  const [exportedFilters, setExportedFilters] =
+    useState<TransactionFilters | null>(null)
   const history = useTransactions(clubId, filters)
   const fullHistory = useTransactions(clubId, NO_FILTERS)
   const exportCsv = useExportTransactions(clubId)
@@ -103,7 +105,13 @@ export function HistoryTab({ clubId }: { clubId: number }) {
     setFilters({ ...filters, player_id: value ? Number(value) : undefined })
   }
 
+  function exportFiltered() {
+    setExportedFilters(filters)
+    exportCsv.submit(filters)
+  }
+
   const summary = history.data?.summary
+  const exportMatchesFilters = exportedFilters === filters
 
   return (
     <div className="space-y-4">
@@ -145,21 +153,23 @@ export function HistoryTab({ clubId }: { clubId: number }) {
             variant="secondary"
             className="sm:ml-auto"
             pending={exportCsv.isPending}
-            onClick={() => exportCsv.submit(filters)}
+            onClick={exportFiltered}
           >
             Exportar CSV
           </Button>
         </div>
-        {exportCsv.error && (
+        {exportMatchesFilters && exportCsv.error && (
           <Alert tone="error" className="mt-4">
             {exportCsv.error.message}
           </Alert>
         )}
-        {exportCsv.isSuccess && !exportCsv.isPending && (
-          <Alert tone="success" className="mt-4">
-            Arquivo CSV baixado com os filtros aplicados.
-          </Alert>
-        )}
+        {exportMatchesFilters &&
+          exportCsv.isSuccess &&
+          !exportCsv.isPending && (
+            <Alert tone="success" className="mt-4">
+              Arquivo CSV baixado com os filtros aplicados.
+            </Alert>
+          )}
       </Panel>
       <DataTable
         caption="Histórico de transações"

@@ -1,4 +1,5 @@
 import { useClubs } from '../api/clubs'
+import { Alert } from '../components/Alert'
 import { PageHeader } from '../components/PageHeader'
 import { Panel } from '../components/Panel'
 import { MatchHistory } from './matches/MatchHistory'
@@ -13,6 +14,11 @@ export function MatchesPage() {
         title="Partidas"
         description="Escolha o mandante e o visitante. O placar sai dos 6 duelos calculados pela API."
       />
+      {clubs.error && (
+        <Alert tone="error" title="Não foi possível carregar os clubes.">
+          {clubs.error.message}
+        </Alert>
+      )}
       <Panel title="Nova partida">
         <PlayMatchForm clubs={clubs.data} />
       </Panel>

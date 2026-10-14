@@ -155,6 +155,18 @@ describe('MatchesPage', () => {
     )
   })
 
+  it('shows the API message when the clubs cannot be loaded', async () => {
+    vi.spyOn(clubsApi, 'list').mockRejectedValue(
+      new Error('Não foi possível conectar à API.'),
+    )
+    vi.spyOn(leagueApi, 'matches').mockResolvedValue([])
+    renderWithProviders(<MatchesPage />)
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Não foi possível carregar os clubes.')
+    expect(alert).toHaveTextContent('Não foi possível conectar à API.')
+  })
+
   it('lists the match history in API order, filters by club and opens the duels', async () => {
     const matches = vi.spyOn(leagueApi, 'matches').mockResolvedValue(history)
     const match = vi.spyOn(leagueApi, 'match').mockResolvedValue(played)

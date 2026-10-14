@@ -7,6 +7,7 @@ import { FormDialog } from '../../components/FormDialog'
 import { FormField, TextInput } from '../../components/FormField'
 import { SuccessDialog } from '../../components/SuccessDialog'
 import { formatMoney } from '../../format'
+import { CONDITION_LABELS } from '../../labels'
 import { PlayerBasicsFields } from './PlayerBasicsFields'
 import { ATTRIBUTE_FIELDS, createPlayerSchema } from './playerSchemas'
 
@@ -25,10 +26,12 @@ export function CreatePlayerDialog({ onClose }: { onClose: () => void }) {
 
   if (createPlayer.data) {
     const player = createPlayer.data
+    const bond = player.club_id === null ? 'livre' : 'contratado'
+    const condition = CONDITION_LABELS[player.condition].toLowerCase()
     return (
       <SuccessDialog
         title="Novo jogador"
-        message={`${player.name} foi cadastrado como livre e apto.`}
+        message={`${player.name} foi cadastrado como ${bond} e ${condition}.`}
         details={[
           { label: 'Overall', value: player.overall },
           { label: 'Valor base', value: formatMoney(player.base_value) },

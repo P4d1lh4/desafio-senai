@@ -126,4 +126,20 @@ describe('HistoryTab', () => {
     expect(exportTransactions).toHaveBeenCalledWith(1, { types: ['COMPRA'] })
     expect(saveFile).toHaveBeenCalledWith(csv, 'historico-clube-1.csv')
   })
+
+  it('drops the CSV message once the filters change', async () => {
+    vi.spyOn(marketApi, 'transactions').mockResolvedValue(history)
+    vi.spyOn(marketApi, 'exportTransactions').mockResolvedValue(
+      new Blob(['data_hora;tipo\n'], { type: 'text/csv' }),
+    )
+    renderWithProviders(<HistoryTab clubId={1} />)
+    await screen.findByRole('option', { name: 'Meia Lua' })
+    fireEvent.click(screen.getByRole('button', { name: 'Exportar CSV' }))
+    const message = 'Arquivo CSV baixado com os filtros aplicados.'
+    expect(await screen.findByText(message)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByLabelText('Venda'))
+
+    expect(screen.queryByText(message)).not.toBeInTheDocument()
+  })
 })
