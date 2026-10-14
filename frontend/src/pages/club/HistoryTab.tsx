@@ -204,7 +204,7 @@ export function HistoryTab({ clubId }: { clubId: number }) {
               },
               {
                 label: 'Lucro total',
-                value: formatMoney(summary.total_profit),
+                value: formatSignedMoney(summary.total_profit),
               },
             ]}
           />

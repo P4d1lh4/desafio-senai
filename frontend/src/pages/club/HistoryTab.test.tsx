@@ -67,7 +67,19 @@ describe('HistoryTab', () => {
     expect(summaryValue('Total recebido em vendas')).toHaveTextContent('35,70')
     expect(summaryValue('Total de taxas e comissões')).toHaveTextContent('2,15')
     expect(summaryValue('Total de multas')).toHaveTextContent('4,00')
-    expect(summaryValue('Lucro total')).toHaveTextContent('3,00')
+    expect(summaryValue('Lucro total')).toHaveTextContent('+3,00')
+  })
+
+  it('shows a negative total profit with its minus sign', async () => {
+    vi.spyOn(marketApi, 'transactions').mockResolvedValue({
+      ...history,
+      summary: { ...history.summary, total_profit: -7.5 },
+    })
+
+    renderWithProviders(<HistoryTab clubId={1} />)
+
+    expect(await screen.findByText('Lucro total')).toBeInTheDocument()
+    expect(summaryValue('Lucro total')).toHaveTextContent('-7,50')
   })
 
   it('filters by type and by a player taken from the history', async () => {
