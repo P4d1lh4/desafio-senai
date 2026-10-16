@@ -1,4 +1,4 @@
-import type { Player, Prisma } from '@prisma/client';
+import { Prisma, type Player } from '@prisma/client';
 import { NotFoundError } from '../domain/errors';
 import {
   CONDITIONS,
@@ -50,6 +50,15 @@ export function toPlayerProfile(record: Player): PlayerProfile {
 
 export function toPlayerView(record: PlayerRecord): PlayerView {
   return { ...valuePlayer(toPlayerProfile(record)), club: record.club };
+}
+
+// Toda operação trava os jogadores antes do clube, em ordem crescente de id, para não haver deadlock.
+export async function lockPlayers(
+  tx: Prisma.TransactionClient,
+  ids: readonly number[],
+): Promise<void> {
+  const ascending = [...ids].sort((a, b) => a - b);
+  await tx.$queryRaw`SELECT id FROM jogadores WHERE id IN (${Prisma.join(ascending)}) ORDER BY id FOR UPDATE`;
 }
 
 export async function findActivePlayer(

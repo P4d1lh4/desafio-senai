@@ -10,6 +10,7 @@ import {
 } from '../domain/match';
 import { compareSquadOrder } from '../domain/player';
 import {
+  lockPlayers,
   PLAYER_WITH_CLUB,
   toPlayerView,
   type PlayerView,
@@ -90,6 +91,7 @@ export class LineupService {
   ): Promise<LineupView> {
     return this.prisma.$transaction(async (tx) => {
       await findClub(tx, clubId);
+      await lockPlayers(tx, playerIds);
       const starters = await findStarters(tx, playerIds);
       ensureCanStart(clubId, formation, starters);
       await tx.club.update({ where: { id: clubId }, data: { formation } });
