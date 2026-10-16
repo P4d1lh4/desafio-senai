@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Club, Prisma } from '@prisma/client';
+import { Prisma, type Club } from '@prisma/client';
 import { findClub } from '../clubs/club.record';
 import { BusinessRuleError, NotFoundError } from '../domain/errors';
 import {
@@ -23,6 +23,12 @@ import {
   type MatchDetails,
   type MatchSummary,
 } from './match.record';
+
+// Em READ COMMITTED, cada SELECT da partida veria um momento do banco: a formação de antes de uma
+// escalação nova, ou o titular ainda na escalação e já DOENTE na leitura seguinte.
+const ONE_SNAPSHOT = {
+  isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+};
 
 interface Lineup {
   readonly formation: Formation;
@@ -79,7 +85,7 @@ export class MatchesService {
         include: MATCH_WITH_DUELS,
       });
       return toMatchDetails(record);
-    });
+    }, ONE_SNAPSHOT);
   }
 
   async list({ club_id: clubId }: MatchesQuery): Promise<MatchSummary[]> {

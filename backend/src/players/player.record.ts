@@ -53,12 +53,14 @@ export function toPlayerView(record: PlayerRecord): PlayerView {
 }
 
 // Toda operação trava os jogadores antes do clube, em ordem crescente de id, para não haver deadlock.
+// FOR NO KEY UPDATE é a trava do próprio UPDATE: barra as outras operações sobre o jogador, mas não
+// a checagem de chave estrangeira dos duelos da partida, que roda em REPEATABLE READ.
 export async function lockPlayers(
   tx: Prisma.TransactionClient,
   ids: readonly number[],
 ): Promise<void> {
   const ascending = [...ids].sort((a, b) => a - b);
-  await tx.$queryRaw`SELECT id FROM jogadores WHERE id IN (${Prisma.join(ascending)}) ORDER BY id FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM jogadores WHERE id IN (${Prisma.join(ascending)}) ORDER BY id FOR NO KEY UPDATE`;
 }
 
 export async function findActivePlayer(
