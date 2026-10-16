@@ -356,9 +356,12 @@ Nenhuma. O backend e o frontend implementam todas as funcionalidades do enunciad
 
 ## Uso de inteligência artificial
 
-Usei o Claude Code, da Anthropic, pelo aplicativo Claude para desktop.
+Usei duas ferramentas:
 
-Usei a ferramenta nestes pontos:
+- o Claude Code, da Anthropic, pelo aplicativo Claude para desktop, em todo o trabalho;
+- o Codex CLI, da OpenAI, só numa revisão do código, feita com o projeto já pronto.
+
+Usei o Claude Code nestes pontos:
 
 - Na análise do enunciado e dos critérios de avaliação.
 - Na estrutura inicial do repositório: a organização do backend e do frontend, a configuração do NestJS, do Prisma e do Vite, o schema das 7 tabelas, os Dockerfiles e o `docker-compose.yml`.
@@ -368,7 +371,9 @@ Usei a ferramenta nestes pontos:
 - Nas rodadas de revisão do código.
 - Neste README.
 
-Usei a ferramenta para acelerar a implementação e para conferir cada regra do enunciado com testes independentes. A ferramenta escreveu o roteiro de testes da API a partir do enunciado, sem olhar a implementação. Ao rodar contra a API, as divergências que o roteiro encontrou estavam no próprio roteiro: expectativas que contradiziam o enunciado, corrigidas como descrito abaixo. As revisões de código também foram feitas com a ferramenta, em rodadas separadas da implementação, e cada etapa foi conferida rodando o build, os testes, o lint e a aplicação no Docker.
+Usei o Claude Code para acelerar a implementação e para conferir cada regra do enunciado com testes independentes. Ele escreveu o roteiro de testes da API a partir do enunciado, sem olhar a implementação. Ao rodar contra a API, as divergências que o roteiro encontrou estavam no próprio roteiro: expectativas que contradiziam o enunciado, corrigidas como descrito abaixo. As revisões de código também foram feitas com o Claude Code, em rodadas separadas da implementação, e cada etapa foi conferida rodando o build, os testes, o lint e a aplicação no Docker.
+
+O Codex CLI leu o código e escreveu testes próprios numa pasta que não entra no repositório, sem alterar a implementação. Ele apontou três problemas. Conferi cada um no código antes de decidir, como descrito abaixo.
 
 O que aceitei, alterei ou descartei:
 
@@ -385,6 +390,11 @@ O que aceitei, alterei ou descartei:
   - limitei as novas tentativas de consulta às falhas de rede;
   - passei a responder 409 a um clube repetido em cadastros simultâneos;
   - passei a ignorar o corpo nos pedidos sem corpo.
+- Apliquei dois achados da revisão do Codex CLI, sobre pedidos simultâneos:
+  - a escalação podia gravar um titular que acabou de ficar `DOENTE`;
+  - duas edições ao mesmo tempo podiam diminuir a idade do jogador.
+- Corrigi os dois travando as linhas dos jogadores antes de validar. Ao corrigir, apliquei a mesma trava na mudança de condição e na exclusão, e passei a ler os dados da partida num só instante do banco. Conferi a correção disparando pedidos simultâneos contra o PostgreSQL. A seção "Decisões e premissas" descreve as travas.
+- Descartei o terceiro achado do Codex CLI, que pedia para neutralizar fórmulas de planilha nos nomes do CSV, porque a RN18 pede o nome sem alteração. A seção "Decisões e premissas" registra essa escolha.
 - Descartei o oxlint que vem no template do Vite e usei o ESLint com o typescript-eslint e as regras de hooks do React.
 - Alterei o tipo do commit do Dockerfile do backend de `build` para `chore`.
 - Coloquei o banco na porta 5433 do host porque a 5432 já estava ocupada por um PostgreSQL instalado na minha máquina.
