@@ -13,6 +13,7 @@ import { decimalFromCents } from '../prisma/columns';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   findActivePlayer,
+  lockPlayers,
   PLAYER_WITH_CLUB,
   toPlayerProfile,
   toPlayerView,
@@ -88,23 +89,26 @@ export class PlayersService {
   }
 
   async update(id: number, edit: PlayerEdit): Promise<PlayerView> {
-    const current = toPlayerProfile(await findActivePlayer(this.prisma, id));
-    if (edit.age < current.age) {
-      throw new BusinessRuleError(
-        `A idade não pode diminuir: o jogador tem ${current.age} anos.`,
-      );
-    }
-    if (current.clubId !== null && edit.position !== current.position) {
-      throw new BusinessRuleError(
-        'Jogador com clube não pode mudar de posição.',
-      );
-    }
-    const record = await this.prisma.player.update({
-      where: { id },
-      data: edit,
-      include: PLAYER_WITH_CLUB,
+    return this.prisma.$transaction(async (tx) => {
+      await lockPlayers(tx, [id]);
+      const current = toPlayerProfile(await findActivePlayer(tx, id));
+      if (edit.age < current.age) {
+        throw new BusinessRuleError(
+          `A idade não pode diminuir: o jogador tem ${current.age} anos.`,
+        );
+      }
+      if (current.clubId !== null && edit.position !== current.position) {
+        throw new BusinessRuleError(
+          'Jogador com clube não pode mudar de posição.',
+        );
+      }
+      const record = await tx.player.update({
+        where: { id },
+        data: edit,
+        include: PLAYER_WITH_CLUB,
+      });
+      return toPlayerView(record);
     });
-    return toPlayerView(record);
   }
 
   async changeCondition(id: number, condition: Condition): Promise<PlayerView> {
