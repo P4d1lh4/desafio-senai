@@ -35,8 +35,9 @@ const freePlayer = {
 const prisma = {
   player: {
     findFirst: () => Promise.resolve(freePlayer),
-    updateMany: () => Promise.resolve({ count: 1 }),
+    update: () => Promise.resolve(freePlayer),
   },
+  $queryRaw: () => Promise.resolve([]),
   $transaction: (work: (tx: unknown) => Promise<unknown>) => work(prisma),
 };
 

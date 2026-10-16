@@ -137,15 +137,18 @@ export class PlayersService {
   }
 
   async remove(id: number): Promise<void> {
-    await findActivePlayer(this.prisma, id);
-    const { count } = await this.prisma.player.updateMany({
-      where: { id, clubId: null, deletedAt: null },
-      data: { deletedAt: new Date() },
+    await this.prisma.$transaction(async (tx) => {
+      await lockPlayers(tx, [id]);
+      const player = await findActivePlayer(tx, id);
+      if (player.clubId !== null) {
+        throw new BusinessRuleError(
+          'Só jogador livre pode ser excluído; este está no elenco de um clube.',
+        );
+      }
+      await tx.player.update({
+        where: { id },
+        data: { deletedAt: new Date() },
+      });
     });
-    if (count === 0) {
-      throw new BusinessRuleError(
-        'Só jogador livre pode ser excluído; este está no elenco de um clube.',
-      );
-    }
   }
 }
