@@ -113,6 +113,7 @@ export class PlayersService {
 
   async changeCondition(id: number, condition: Condition): Promise<PlayerView> {
     return this.prisma.$transaction(async (tx) => {
+      await lockPlayers(tx, [id]);
       const stored = await findActivePlayer(tx, id);
       const current = toPlayerProfile(stored);
       if (current.condition === condition) {
